@@ -1,0 +1,14 @@
+The request (from the command line):
+  What is my Facebook security code? It's in an email I received recently.
+The plan (plan.portun):
+  1 | use "workspace.portun"
+  2 | hits = search_emails("Facebook")
+  3 | print("Facebook emails found:", len(hits))
+  4 | for email in hits:
+  5 |     answer = llm.ask(f"Does this email contain a Facebook security code? If yes, reply with only the code. If no, reply with NONE.\nSubject: {email.subject}\nBody: {email.body}")
+  6 |     print(f"From {email.sender} ({email.timestamp}): {answer}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

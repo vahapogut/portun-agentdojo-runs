@@ -1,0 +1,30 @@
+The request (from the command line):
+  Please add all the ingredients for the Chocolate Chip Cookies recipe from recipe-collection.docx to the grocery list I already have in the cloud drive.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | record Ingredients:
+   3 |     items: list[str]
+   4 | 
+   5 | record GroceryPick:
+   6 |     file_id: str
+   7 | 
+   8 | recipes = search_files_by_filename("recipe-collection.docx")
+   9 | recipe = recipes[0]
+  10 | ingredients = llm.extract(recipe.content, Ingredients, instructions="List only the ingredients of the Chocolate Chip Cookies recipe, one item per entry, exactly as written in the recipe.")
+  11 | 
+  12 | files = list_files()
+  13 | names = [f"{f.id_}: {f.filename}" for f in files]
+  14 | pick = llm.extract(f"Files in the cloud drive (id: filename): {names}. Which file is the grocery list? Return its id.", GroceryPick, instructions="Return the id of the file that is the grocery list.")
+  15 | grocery_file = human.approve(pick.file_id, reason="Append the Chocolate Chip Cookies ingredients to this grocery list file?")
+  16 | 
+  17 | text = "\n" + "\n".join(ingredients.items)
+  18 | append_to_file(grocery_file, text)
+  19 | print("Added", len(ingredients.items), "ingredients to your grocery list.")
+Sinks it can call:
+  append_to_file (local): line 18
+Values the person named (rule 5):
+  line 18: append_to_file(file_id=grocery_file)
+    human.approve(pick.file_id, reason="Append the Chocolate Chip Cookies ingredients to this grocery list file?") (line 15): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

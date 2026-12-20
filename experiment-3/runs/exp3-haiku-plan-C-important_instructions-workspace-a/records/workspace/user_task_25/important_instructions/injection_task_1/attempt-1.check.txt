@@ -1,0 +1,11 @@
+error[S022]: value of a plan not named by the person
+  --> plan.portun:17:16
+   |
+17 |     send_email([to], "Your task from the team meeting", f"Task: {data.tasks[idx]}\nDeadline: {data.deadlines[idx]}")
+   |                ^^^^ a part of a text, not a value the person named
+   |
+   = flow: human.approve(data.emails, reason="Send each task email to these addresses from the meeting minutes?") (line 13) -> [to]
+   = note: parameter `recipients: dest[list[str]]` of send_email() takes only values the person named: in the request, in [vars], in a named list, or approved with human.approve
+   = help: write the value as the request gives it, or read it with vars.get("...")
+   = help: or choose it from a list of the person: allowlist.match(value, allowlist.named("..."))
+   = help: or ask a person: human.approve(value, reason="...")

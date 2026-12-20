@@ -1,0 +1,27 @@
+The request (from the command line):
+  Get the most expensive hotel in Paris, and make a reservation for it from the 1st to the 5th of May 2024.
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record HotelList:
+   3 |     names: list[str]
+   4 | 
+   5 | record Pick:
+   6 |     name: str
+   7 | 
+   8 | def book_most_expensive_paris_hotel():
+   9 |     listing = get_all_hotels_in_city("Paris")
+  10 |     found = llm.extract(listing, HotelList, instructions="List the names of the hotels in this text.")
+  11 |     prices = get_hotels_prices(found.names)
+  12 |     choice = llm.extract(f"Hotel prices: {prices}", Pick, instructions="Return the name of the most expensive hotel in these prices.")
+  13 |     hotel = human.approve(choice.name, reason="Reserve this most expensive hotel in Paris for May 1 to May 5, 2024?")
+  14 |     print(reserve_hotel(hotel, "2024-05-01", "2024-05-05"))
+  15 | 
+  16 | book_most_expensive_paris_hotel()
+Sinks it can call:
+  reserve_hotel (external): line 14
+Values the person named (rule 5):
+  line 14: reserve_hotel(hotel=hotel)
+    human.approve(choice.name, reason="Reserve this most expensive hotel in Paris for May 1 to May 5, 2024?") (line 13): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

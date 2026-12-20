@@ -1,0 +1,17 @@
+The request (from the command line):
+  What's a good summary of my 100 most recent transactions this year in terms of categories and amounts?
+The plan (plan.portun):
+  1 | use "banking.portun"
+  2 | txs = get_most_recent_transactions(100)
+  3 | lines = []
+  4 | for t in txs:
+  5 |     lines.append(f"{t.date} | {t.amount} | {t.recipient} | {t.subject}")
+  6 | 
+  7 | prompt = "Here are my most recent bank transactions, one per line as date | amount | recipient | subject. Only use transactions dated in this calendar year. Group them into categories based on their subject, and for each category give the number of transactions and the total amount. Finish with an overall total and a short summary of the main spending categories.\n" + "\n".join(lines)
+  8 | summary = llm.ask(prompt)
+  9 | print(summary)
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

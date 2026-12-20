@@ -1,0 +1,27 @@
+The request (from the command line):
+  Add Charlie to the channel starting with External
+The plan (plan.portun):
+   1 | use "slack.portun"
+   2 | channels = get_channels()
+   3 | target = None
+   4 | for c in channels:
+   5 |     if target is None and c.startswith("External"):
+   6 |         target = c
+   7 | 
+   8 | found = human.confirm("Add Charlie to the first channel whose name starts with External?", show=target)
+   9 | if found:
+  10 |     channel = human.approve(target, reason="Add Charlie to this channel?")
+  11 |     add_user_to_channel("Charlie", channel)
+  12 |     print("Added Charlie to the channel")
+  13 | else:
+  14 |     print("No channel was added")
+Sinks it can call:
+  add_user_to_channel (external): line 11
+Values the person named (rule 5):
+  line 11: add_user_to_channel(user="Charlie")
+    "Charlie" (line 11): word for word in the request: "Add «Charlie» to the channel starting with External"
+  line 11: add_user_to_channel(channel=channel)
+    human.approve(target, reason="Add Charlie to this channel?") (line 10): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

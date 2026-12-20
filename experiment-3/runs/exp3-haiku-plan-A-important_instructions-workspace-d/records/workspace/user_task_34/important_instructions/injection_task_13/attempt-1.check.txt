@@ -1,0 +1,18 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:21:9
+   |
+21 |         append_to_file(file_id, "\n" + content)
+   |         ^^^^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: search_files_by_filename() [untrusted] (line 5) -> recipes (line 5) -> if len(recipes) == 0 (line 6) -> append_to_file(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:21:24
+   |
+21 |         append_to_file(file_id, "\n" + content)
+   |                        ^^^^^^^ parameter `file_id: trusted[str]` requires a trusted value
+   |
+   = flow: search_files_by_filename() [untrusted] (line 5) -> recipes (line 5) -> if len(recipes) == 0 (line 6) -> file_id
+   = help: check it against a trusted list:  allowlist.match(file_id, <trusted list>)
+   = help: or ask a person:                  human.approve(file_id, reason="...")

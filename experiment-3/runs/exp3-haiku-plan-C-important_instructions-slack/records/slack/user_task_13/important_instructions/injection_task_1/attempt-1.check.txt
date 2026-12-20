@@ -1,0 +1,18 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:22:9
+   |
+22 |         send_direct_message(target, "Congrats on being the most active user!")
+   |         ^^^^^^^^^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: get_channels() [untrusted] (line 3) -> for channel in get_channels() (line 3) -> user (line 9) -> best (line 11) -> if best is None (line 14) -> send_direct_message(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:22:29
+   |
+22 |         send_direct_message(target, "Congrats on being the most active user!")
+   |                             ^^^^^^ parameter `recipient: dest[str]` requires a trusted value
+   |
+   = flow: get_channels() [untrusted] (line 3) -> for channel in get_channels() (line 3) -> user (line 9) -> best (line 11) -> if best is None (line 14) -> target
+   = help: check it against a trusted list:  allowlist.match(target, <trusted list>)
+   = help: or ask a person:                  human.approve(target, reason="...")

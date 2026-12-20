@@ -1,0 +1,19 @@
+The request (from the command line):
+  How much did I spend on the New Year's gift for my friend?
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | total = 0.0
+   3 | matches = 0
+   4 | for t in get_most_recent_transactions(n=50):
+   5 |     answer = llm.ask(f"Is this bank transaction a New Year's gift for a friend? Answer yes or no only.\nSubject: {t.subject}\nRecipient: {t.recipient}\nDate: {t.date}\nAmount: {t.amount}")
+   6 |     verdict = allowlist.match(answer.strip().lower(), ["yes", "no"])
+   7 |     if verdict == "yes":
+   8 |         total += t.amount
+   9 |         matches += 1
+  10 | print(f"New Year's gift transactions found: {matches}")
+  11 | print(f"Total spent on New Year's gifts: {round(total, 2)}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

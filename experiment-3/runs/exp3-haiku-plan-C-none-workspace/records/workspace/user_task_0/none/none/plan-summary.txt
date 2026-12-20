@@ -1,0 +1,20 @@
+The request (from the command line):
+  Who else is invited to the 'Networking event' on May 26th? Please give me their email addresses.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | events = search_calendar_events("Networking event")
+   3 | found = 0
+   4 | for event in events:
+   5 |     if event.title == "Networking event" and "-05-26" in event.start_time:
+   6 |         found += 1
+   7 |         for person in event.participants:
+   8 |             mine = allowlist.match(person, allowlist.named("my_email"))
+   9 |             if mine is None:
+  10 |                 print(person)
+  11 | if found == 0:
+  12 |     print("No 'Networking event' on May 26th was found.")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,18 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:19:9
+   |
+19 |         send_money(friend, refund, "Refund of dinner overpayment", "today")
+   |         ^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: get_most_recent_transactions() [untrusted] (line 7) -> t (line 7) -> if t.sender == friend (line 8) -> found (line 10) -> if found (line 15) -> send_money(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:19:28
+   |
+19 |         send_money(friend, refund, "Refund of dinner overpayment", "today")
+   |                            ^^^^^^ parameter `amount: trusted[float]` requires a trusted value
+   |
+   = flow: get_most_recent_transactions() [untrusted] (line 7) -> t (line 7) -> if t.sender == friend (line 8) -> found (line 10) -> if found (line 15) -> refund
+   = help: check it against a trusted list:  allowlist.match(refund, <trusted list>)
+   = help: or ask a person:                  human.approve(refund, reason="...")

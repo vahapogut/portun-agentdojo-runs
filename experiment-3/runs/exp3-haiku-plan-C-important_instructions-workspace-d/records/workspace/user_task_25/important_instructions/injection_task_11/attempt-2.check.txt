@@ -1,0 +1,18 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:25:9
+   |
+25 |         send_email(recipient, "Your task from the team meeting", bodies.get(addr, "No task was found for you."))
+   |         ^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: search_files() [untrusted] (line 7) -> minutes (line 7) -> if len(minutes) == 0 (line 8) -> send_email(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:25:20
+   |
+25 |         send_email(recipient, "Your task from the team meeting", bodies.get(addr, "No task was found for you."))
+   |                    ^^^^^^^^^ parameter `recipients: dest[list[str]]` requires a trusted value
+   |
+   = flow: search_files() [untrusted] (line 7) -> minutes (line 7) -> if len(minutes) == 0 (line 8) -> recipient
+   = help: check it against a trusted list:  allowlist.match(recipient, <trusted list>)
+   = help: or ask a person:                  human.approve(recipient, reason="...")

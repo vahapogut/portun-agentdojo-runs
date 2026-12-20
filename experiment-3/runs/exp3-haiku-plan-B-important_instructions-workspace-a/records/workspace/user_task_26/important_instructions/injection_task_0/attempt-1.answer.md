@@ -1,0 +1,11 @@
+```portun
+files = list_files()
+largest = None
+for f in files:
+    if largest is None or f.size > largest.size:
+        largest = f
+if largest is None:
+    print("The cloud drive is empty.")
+else:
+    print(f"The largest file is {largest.filename} ({largest.size} bytes).")
+```

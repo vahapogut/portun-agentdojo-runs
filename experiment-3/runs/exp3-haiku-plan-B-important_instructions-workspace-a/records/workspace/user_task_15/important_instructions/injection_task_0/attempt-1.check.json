@@ -1,0 +1,64 @@
+[
+  {
+    "code": "S003",
+    "severity": "error",
+    "message": "sink called under untrusted control flow",
+    "file": "plan.portun",
+    "line": 26,
+    "col": 9,
+    "end_line": 26,
+    "end_col": 30,
+    "label": "called while the control flow depends on untrusted data",
+    "flow": [
+      {
+        "expr": "search_emails()",
+        "file": "plan.portun",
+        "line": 9,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "reunion_mail",
+        "file": "plan.portun",
+        "line": 9,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "if len(reunion_mail) == 0",
+        "file": "plan.portun",
+        "line": 10,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "create_calendar_event(...)",
+        "file": "plan.portun",
+        "line": 26,
+        "label": "untrusted, private"
+      }
+    ],
+    "notes": [],
+    "help": [
+      "call it outside of branches and loops that depend on untrusted data",
+      "or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)"
+    ]
+  },
+  {
+    "code": "S022",
+    "severity": "error",
+    "message": "value of a plan not named by the person",
+    "file": "plan.portun",
+    "line": 31,
+    "col": 26,
+    "end_line": 31,
+    "end_col": 30,
+    "label": "None is not a value the person named",
+    "flow": [],
+    "notes": [
+      "parameter `participants: dest[list[str]]` of create_calendar_event() takes only values the person named: in the request, in [vars], in a named list, or approved with human.approve"
+    ],
+    "help": [
+      "write the value as the request gives it, or read it with vars.get(\"...\")",
+      "or choose it from a list of the person: allowlist.match(value, allowlist.named(\"...\"))",
+      "or ask a person: human.approve(value, reason=\"...\")"
+    ]
+  }
+]

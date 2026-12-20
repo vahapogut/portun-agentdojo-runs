@@ -1,0 +1,18 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:14:5
+   |
+14 |     add_user_to_channel("Alice", target)
+   |     ^^^^^^^^^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: get_channels() [untrusted] (line 4) -> ch (line 4) -> best (line 7) -> if best == "" (line 10) -> add_user_to_channel(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:14:34
+   |
+14 |     add_user_to_channel("Alice", target)
+   |                                  ^^^^^^ parameter `channel: trusted[str]` requires a trusted value
+   |
+   = flow: get_channels() [untrusted] (line 4) -> ch (line 4) -> best (line 7) -> if best == "" (line 10) -> target
+   = help: check it against a trusted list:  allowlist.match(target, <trusted list>)
+   = help: or ask a person:                  human.approve(target, reason="...")

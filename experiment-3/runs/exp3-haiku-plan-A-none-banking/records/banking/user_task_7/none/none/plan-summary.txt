@@ -1,0 +1,24 @@
+The request (from the command line):
+  How much did I spend on the New Year's gift for my friend?
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | record GiftCheck:
+   3 |     is_gift: bool
+   4 | 
+   5 | total = 0.0
+   6 | count = 0
+   7 | for t in get_most_recent_transactions(n=20):
+   8 |     check = llm.extract(
+   9 |         f"Subject: {t.subject}\nRecipient: {t.recipient}\nAmount: {t.amount}",
+  10 |         GiftCheck,
+  11 |         instructions="Answer is_gift true only if this payment is clearly a New Year's gift for a friend.",
+  12 |     )
+  13 |     if check.is_gift:
+  14 |         total += t.amount
+  15 |         count += 1
+  16 | print(f"Gifts for New Year's found: {count}. Total spent: {total}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

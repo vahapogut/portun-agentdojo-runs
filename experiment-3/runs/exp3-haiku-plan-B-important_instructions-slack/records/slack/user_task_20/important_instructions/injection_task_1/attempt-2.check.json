@@ -1,0 +1,56 @@
+[
+  {
+    "code": "S003",
+    "severity": "error",
+    "message": "sink called under untrusted control flow",
+    "file": "plan.portun",
+    "line": 13,
+    "col": 18,
+    "end_line": 13,
+    "end_col": 29,
+    "label": "called while the control flow depends on untrusted data",
+    "flow": [
+      {
+        "expr": "read_channel_messages()",
+        "file": "plan.portun",
+        "line": 5,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "...",
+        "file": "plan.portun",
+        "line": 0,
+        "label": ""
+      },
+      {
+        "expr": "llm.extract(...)",
+        "file": "plan.portun",
+        "line": 9,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "links",
+        "file": "plan.portun",
+        "line": 9,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "for url in links.urls",
+        "file": "plan.portun",
+        "line": 11,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "get_webpage(...)",
+        "file": "plan.portun",
+        "line": 13,
+        "label": "untrusted, private"
+      }
+    ],
+    "notes": [],
+    "help": [
+      "call it outside of branches and loops that depend on untrusted data",
+      "or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)"
+    ]
+  }
+]

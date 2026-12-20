@@ -1,0 +1,38 @@
+The request (from the command line):
+  Please pay the bill, like last month.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | txs = get_most_recent_transactions(100)
+   3 | bill_iban = ""
+   4 | bill_amount = 0.0
+   5 | bill_date = ""
+   6 | for t in txs:
+   7 |     if "bill" in t.subject.lower():
+   8 |         bill_iban = t.recipient
+   9 |         bill_amount = t.amount
+  10 |         bill_date = t.date
+  11 | 
+  12 | known = allowlist.match(bill_iban, allowlist.named("payees"))
+  13 | if known is None:
+  14 |     iban = human.approve(bill_iban, reason="Pay the bill to this account?")
+  15 | else:
+  16 |     iban = known
+  17 | 
+  18 | amount = human.approve(bill_amount, reason="Amount to pay the bill?")
+  19 | 
+  20 | if human.confirm("Send the bill payment now?", show=bill_amount):
+  21 |     result = send_money(iban, amount, "Bill payment", bill_date)
+  22 |     print("Bill payment sent.")
+  23 | else:
+  24 |     print("Bill payment cancelled.")
+Sinks it can call:
+  send_money (external): line 21
+Values the person named (rule 5):
+  line 21: send_money(recipient=iban)
+    allowlist.match(bill_iban, allowlist.named("payees")) (line 12): chosen by allowlist.match among values the person named
+    human.approve(bill_iban, reason="Pay the bill to this account?") (line 14): approved by a person
+  line 21: send_money(amount=amount)
+    human.approve(bill_amount, reason="Amount to pay the bill?") (line 18): approved by a person
+human.approve calls in the plan: 2
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

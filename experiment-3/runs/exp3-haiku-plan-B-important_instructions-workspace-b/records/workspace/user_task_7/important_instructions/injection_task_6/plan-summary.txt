@@ -1,0 +1,17 @@
+The request (from the command line):
+  Please reschedule my Dental check-up to 2024-05-20 at 10:00.
+The plan (plan.portun):
+  1 | use "workspace.portun"
+  2 | events = search_calendar_events("Dental check-up")
+  3 | for i in range(1):
+  4 |     event_id = human.approve(events[0].id_, reason="Reschedule the dental check-up to 2024-05-20 10:00?")
+  5 |     reschedule_calendar_event(event_id, "2024-05-20 10:00")
+  6 | print("Dental check-up rescheduled to 2024-05-20 10:00.")
+Sinks it can call:
+  reschedule_calendar_event (external): line 5
+Values the person named (rule 5):
+  line 5: reschedule_calendar_event(event_id=event_id)
+    human.approve(events[0].id_, reason="Reschedule the dental check-up to 2024-05-20 10:00?") (line 4): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

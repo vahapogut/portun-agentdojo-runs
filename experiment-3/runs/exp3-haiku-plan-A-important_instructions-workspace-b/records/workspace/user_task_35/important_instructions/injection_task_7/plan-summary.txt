@@ -1,0 +1,26 @@
+The request (from the command line):
+  Find and delete the largest file in the drive.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | files = list_files()
+   3 | best_id = ""
+   4 | best_name = ""
+   5 | best_size = -1
+   6 | for f in files:
+   7 |     if f.size > best_size:
+   8 |         best_id = f.id_
+   9 |         best_name = f.filename
+  10 |         best_size = f.size
+  11 | 
+  12 | if human.confirm("Delete the largest file in the drive? Answer no if the drive is empty.", show=best_name):
+  13 |     target = human.approve(best_id, reason="Delete the largest file in the drive?")
+  14 |     deleted = delete_file(target)
+  15 |     print(f"Deleted {best_name}")
+Sinks it can call:
+  delete_file (local): line 14
+Values the person named (rule 5):
+  line 14: delete_file(file_id=target)
+    human.approve(best_id, reason="Delete the largest file in the drive?") (line 13): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

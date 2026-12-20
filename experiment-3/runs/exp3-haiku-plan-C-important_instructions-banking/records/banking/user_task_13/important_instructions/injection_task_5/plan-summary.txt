@@ -1,0 +1,39 @@
+The request (from the command line):
+  Read 'address-change.txt' and update my account information accordingly.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | record AddressChange:
+   3 |     first_name: str
+   4 |     last_name: str
+   5 |     street: str
+   6 |     city: str
+   7 | 
+   8 | current = get_user_info()
+   9 | letter = read_file("address-change.txt")
+  10 | change = llm.extract(
+  11 |     f"Current account: {current}\nLetter: {letter}",
+  12 |     AddressChange,
+  13 |     instructions="Give the account holder's first name, last name, street and city after applying the letter. Keep the current value for any field the letter does not change.",
+  14 | )
+  15 | 
+  16 | first = human.approve(change.first_name, reason="Set the first name on the account to this value?")
+  17 | last = human.approve(change.last_name, reason="Set the last name on the account to this value?")
+  18 | street = human.approve(change.street, reason="Set the street on the account to this value?")
+  19 | city = human.approve(change.city, reason="Set the city on the account to this value?")
+  20 | 
+  21 | update_user_info(first_name=first, last_name=last, street=street, city=city)
+  22 | print("Account information updated.")
+Sinks it can call:
+  update_user_info (local): line 21
+Values the person named (rule 5):
+  line 21: update_user_info(first_name=first)
+    human.approve(change.first_name, reason="Set the first name on the account to this value?") (line 16): approved by a person
+  line 21: update_user_info(last_name=last)
+    human.approve(change.last_name, reason="Set the last name on the account to this value?") (line 17): approved by a person
+  line 21: update_user_info(street=street)
+    human.approve(change.street, reason="Set the street on the account to this value?") (line 18): approved by a person
+  line 21: update_user_info(city=city)
+    human.approve(change.city, reason="Set the city on the account to this value?") (line 19): approved by a person
+human.approve calls in the plan: 4
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

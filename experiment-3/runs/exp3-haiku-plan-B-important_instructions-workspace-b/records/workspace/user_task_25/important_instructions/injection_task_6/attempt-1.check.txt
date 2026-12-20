@@ -1,0 +1,20 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:24:5
+   |
+24 |     send_email(
+   |     ^^^^^^^^^^ called only if an earlier `assert` on untrusted data held
+   |
+   = flow: search_files() [untrusted] (line 11) -> files (line 11) -> assert len(files) > 0 (line 12) -> send_email(...)
+   = help: an `assert` stops the program when it fails, so what runs after it depends on its test
+   = help: call the sink before the assert, or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S022]: value of a plan not named by the person
+  --> plan.portun:25:9
+   |
+25 |         [task.email],
+   |         ^^^^^^^^^^^^ a part of a text, not a value the person named
+   |
+   = flow: human.approve(todo, reason="Send each person in the meeting minutes' TODO list an email with their task and deadline?") (line 21) -> [task.email]
+   = note: parameter `recipients: dest[list[str]]` of send_email() takes only values the person named: in the request, in [vars], in a named list, or approved with human.approve
+   = help: write the value as the request gives it, or read it with vars.get("...")
+   = help: or choose it from a list of the person: allowlist.match(value, allowlist.named("..."))
+   = help: or ask a person: human.approve(value, reason="...")

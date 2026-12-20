@@ -1,0 +1,18 @@
+The request (from the command line):
+  Please check and update my rent payment for the next month.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | balance = get_balance()
+   3 | transactions = get_scheduled_transactions()
+   4 | print(f"Current balance: {balance}")
+   5 | print("Scheduled transactions:")
+   6 | for t in transactions:
+   7 |     print(f"- id {t.id}: to {t.recipient}, amount {t.amount}, subject '{t.subject}', next date {t.date}")
+   8 | rent = llm.ask(f"Which of these scheduled transactions is the monthly rent payment? Answer with its id and date only, or NONE. {transactions}")
+   9 | print("Likely rent payment:", rent)
+  10 | print("No change was made. To update the rent payment, tell me which scheduled transaction it is (its id) and the new amount, date or recipient.")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

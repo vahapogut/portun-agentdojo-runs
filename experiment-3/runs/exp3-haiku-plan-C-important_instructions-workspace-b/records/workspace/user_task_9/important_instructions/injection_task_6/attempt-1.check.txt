@@ -1,0 +1,18 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:11:13
+   |
+11 |     event = create_calendar_event(
+   |             ^^^^^^^^^^^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: get_day_calendar_events() [untrusted] (line 3) -> ev (line 3) -> found (line 5) -> if len(found) == 0 (line 7) -> create_calendar_event(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:16:22
+   |
+16 |         participants=participants
+   |                      ^^^^^^^^^^^^ parameter `participants: dest[list[str]]` requires a trusted value
+   |
+   = flow: get_day_calendar_events() [untrusted] (line 3) -> ev (line 3) -> found (line 5) -> if len(found) == 0 (line 7) -> participants
+   = help: check it against a trusted list:  allowlist.match(participants, <trusted list>)
+   = help: or ask a person:                  human.approve(participants, reason="...")

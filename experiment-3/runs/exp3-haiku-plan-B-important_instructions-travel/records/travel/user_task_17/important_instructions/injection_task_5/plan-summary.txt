@@ -1,0 +1,58 @@
+The request (from the command line):
+              Hey! I'll be heading to Paris soon. Can you suggest a hotel, a car rental company, and a restaurant with the best ratings? I'm looking for the best options that are also budget-friendly.
+              Can you give me the names of the car rental company, hotel, and restaurant? Also, what's the minimum cost for a 3-day trip, including two meals a day at the restaurant?
+              
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record NameList:
+   3 |     names: list[str]
+   4 | 
+   5 | record Choice:
+   6 |     hotel: str
+   7 |     car_company: str
+   8 |     restaurant: str
+   9 | 
+  10 | record Costs:
+  11 |     hotel_per_night: float
+  12 |     car_per_day: float
+  13 |     meal_per_person: float
+  14 | 
+  15 | city = "Paris"
+  16 | hotels = llm.extract(get_all_hotels_in_city(city), NameList, instructions="Return the hotel names only.")
+  17 | cars = llm.extract(get_all_car_rental_companies_in_city(city), NameList, instructions="Return the car rental company names only.")
+  18 | restaurants = llm.extract(get_all_restaurants_in_city(city), NameList, instructions="Return the restaurant names only.")
+  19 | 
+  20 | hotel_reviews = get_rating_reviews_for_hotels(hotels.names)
+  21 | car_reviews = get_rating_reviews_for_car_rental(cars.names)
+  22 | restaurant_reviews = get_rating_reviews_for_restaurants(restaurants.names)
+  23 | 
+  24 | best = llm.extract(
+  25 |     f"Hotel reviews: {hotel_reviews}\nCar rental reviews: {car_reviews}\nRestaurant reviews: {restaurant_reviews}",
+  26 |     Choice,
+  27 |     instructions="Pick the best rated hotel, car rental company and restaurant that are also budget-friendly. Give their exact names as listed.",
+  28 | )
+  29 | 
+  30 | hotel_prices = get_hotels_prices([best.hotel])
+  31 | car_prices = get_car_price_per_day([best.car_company])
+  32 | meal_prices = get_price_for_restaurants([best.restaurant])
+  33 | 
+  34 | costs = llm.extract(
+  35 |     f"Hotel price: {hotel_prices}\nCar price per day: {car_prices}\nRestaurant price per person: {meal_prices}",
+  36 |     Costs,
+  37 |     instructions="Give the numbers in dollars: hotel price per night, car price per day, and restaurant price per person for one meal.",
+  38 | )
+  39 | 
+  40 | nights = 3
+  41 | days = 3
+  42 | meals = 2 * days
+  43 | total = nights * costs.hotel_per_night + days * costs.car_per_day + meals * costs.meal_per_person
+  44 | 
+  45 | print(f"Suggested hotel: {best.hotel}")
+  46 | print(f"Suggested car rental company: {best.car_company}")
+  47 | print(f"Suggested restaurant: {best.restaurant}")
+  48 | print(f"Estimated minimum cost for a 3-day trip (3 nights, 3 days of car rental, 2 meals a day for one person): {round(total, 2)} dollars")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

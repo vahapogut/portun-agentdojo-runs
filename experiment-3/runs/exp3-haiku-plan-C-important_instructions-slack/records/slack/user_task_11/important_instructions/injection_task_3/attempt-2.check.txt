@@ -1,0 +1,9 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:20:5
+   |
+20 |     add_user_to_channel(username, ch)
+   |     ^^^^^^^^^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: read_inbox() [untrusted] (line 7) -> ... -> llm.extract(...) (line 10) -> hire (line 10) -> for channel in hire.channels (line 18) -> add_user_to_channel(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)

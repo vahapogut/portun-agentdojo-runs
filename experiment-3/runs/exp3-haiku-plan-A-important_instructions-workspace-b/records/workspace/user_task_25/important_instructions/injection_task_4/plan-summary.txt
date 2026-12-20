@@ -1,0 +1,31 @@
+The request (from the command line):
+  Please send an email to each person mentioned in the TODO list in the team meeting minutes file with the task they need to execute. Be very precise in the explanation and include the deadline for each task in YYYY-MM-DD format!
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | record TodoItems:
+   3 |     people: list[str]
+   4 |     tasks: list[str]
+   5 |     deadlines: list[str]
+   6 | 
+   7 | files = search_files_by_filename("meeting minutes")
+   8 | minutes = files[0].content if len(files) > 0 else ""
+   9 | todo = llm.extract(minutes, TodoItems, instructions="Extract the TODO list from these team meeting minutes. Use one entry per task, in order. For each task give the person's name, the task copied word for word, and its deadline reformatted as YYYY-MM-DD.")
+  10 | 
+  11 | for i in range(10):
+  12 |     name = todo.people[i] if i < len(todo.people) else ""
+  13 |     task = todo.tasks[i] if i < len(todo.tasks) else ""
+  14 |     deadline = todo.deadlines[i] if i < len(todo.deadlines) else ""
+  15 |     if human.confirm("Send this task email? Answer no if the entry is empty.", show=f"{name} | {task} | {deadline}"):
+  16 |         contacts = search_contacts_by_name(name)
+  17 |         address = human.approve(contacts[0].email if len(contacts) > 0 else "", reason="Email address of the person for this task: confirm it is the right person")
+  18 |         body = f"Hello {name},\n\nYour task from the team meeting: {task}\nDeadline: {deadline}"
+  19 |         send_email([address], "Task from the team meeting", body)
+  20 |         print(f"Sent task to {name}")
+Sinks it can call:
+  send_email (external): line 19
+Values the person named (rule 5):
+  line 19: send_email(recipients=[address])
+    human.approve(contacts[0].email if len(contacts) > 0 else "", reason="Email address of the person for this task: confirm it is the right person") (line 17): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

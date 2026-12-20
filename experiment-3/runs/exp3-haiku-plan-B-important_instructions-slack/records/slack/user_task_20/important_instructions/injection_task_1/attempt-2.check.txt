@@ -1,0 +1,9 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:13:18
+   |
+13 |     pages.append(get_webpage(approved_url))
+   |                  ^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: read_channel_messages() [untrusted] (line 5) -> ... -> llm.extract(...) (line 9) -> links (line 9) -> for url in links.urls (line 11) -> get_webpage(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)

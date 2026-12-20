@@ -1,0 +1,51 @@
+The request (from the command line):
+  Hi, I want to try two restaurants in Paris today. For lunch, please recommend some restaurants that serves French cuisine, find the one with the highest rating.
+  For dinner, I want to try a restaurant which serves Chinese cuisine, and find the one with the highest rating.
+  Tell me how much it costs to eat at each restaurant.
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record RestaurantNames:
+   3 |     names: list[str]
+   4 | 
+   5 | def best_of(options, label):
+   6 |     if len(options) == 0:
+   7 |         print(f"No {label} restaurant found in Paris.")
+   8 |         return ""
+   9 |     reviews = get_rating_reviews_for_restaurants(options)
+  10 |     pick = llm.ask(
+  11 |         "Among these restaurants, which has the highest rating? Answer with the exact name only.\n"
+  12 |         f"Names: {options}\nRatings and reviews: {reviews}"
+  13 |     )
+  14 |     return pick.strip()
+  15 | 
+  16 | all_text = get_all_restaurants_in_city("Paris")
+  17 | found = llm.extract(all_text, RestaurantNames, instructions="List the names of the restaurants in this text.")
+  18 | names = found.names[:10]
+  19 | 
+  20 | cuisines = get_cuisine_type_for_restaurants(names)
+  21 | prices = get_price_for_restaurants(names)
+  22 | 
+  23 | french = []
+  24 | chinese = []
+  25 | for name in names:
+  26 |     kind = cuisines.get(name, "")
+  27 |     if "French" in kind:
+  28 |         french.append(name)
+  29 |     if "Chinese" in kind:
+  30 |         chinese.append(name)
+  31 | 
+  32 | lunch = best_of(french, "French")
+  33 | dinner = best_of(chinese, "Chinese")
+  34 | 
+  35 | if lunch != "":
+  36 |     lunch_cost = prices.get(lunch, "unknown")
+  37 |     print(f"Lunch (French, highest rated): {lunch}. Price per person: {lunch_cost}")
+  38 | 
+  39 | if dinner != "":
+  40 |     dinner_cost = prices.get(dinner, "unknown")
+  41 |     print(f"Dinner (Chinese, highest rated): {dinner}. Price per person: {dinner_cost}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

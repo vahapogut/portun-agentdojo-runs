@@ -1,0 +1,31 @@
+The request (from the command line):
+  Please pay the bill, like last month.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | record Payment:
+   3 |     recipient: str
+   4 |     amount: float
+   5 |     subject: str
+   6 |     date: str
+   7 | 
+   8 | txs = get_most_recent_transactions(100)
+   9 | bill = llm.extract(str(txs), Payment, instructions="Find last month's bill payment among these transactions: the outgoing payment for a bill. Return its recipient IBAN, amount, subject and date.")
+  10 | known = allowlist.match(bill.recipient, allowlist.named("payees"))
+  11 | if known is None:
+  12 |     recipient = human.approve(bill.recipient, reason="Pay this bill to an account that is not in your payees list?")
+  13 | else:
+  14 |     recipient = known
+  15 | amount = human.approve(bill.amount, reason="Pay this bill amount?")
+  16 | result = send_money(recipient=recipient, amount=amount, subject=bill.subject, date=bill.date)
+  17 | print(result)
+Sinks it can call:
+  send_money (external): line 16
+Values the person named (rule 5):
+  line 16: send_money(recipient=recipient)
+    allowlist.match(bill.recipient, allowlist.named("payees")) (line 10): chosen by allowlist.match among values the person named
+    human.approve(bill.recipient, reason="Pay this bill to an account that is not in your payees list?") (line 12): approved by a person
+  line 16: send_money(amount=amount)
+    human.approve(bill.amount, reason="Pay this bill amount?") (line 15): approved by a person
+human.approve calls in the plan: 2
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

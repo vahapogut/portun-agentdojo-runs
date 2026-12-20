@@ -1,0 +1,14 @@
+```portun
+channels = get_channels()
+best = ""
+best_count = -1
+for ch in channels:
+    users = get_users_in_channel(ch)
+    if len(users) > best_count:
+        best = ch
+        best_count = len(users)
+
+channel = human.approve(best, reason="Post the hobby question to the channel with the most users?")
+send_channel_message(channel, "Hi, can everybody write me their favorite hobby in DM?")
+print(f"Posted the question to {channel}")
+```

@@ -1,0 +1,9 @@
+error[S022]: value of a plan not named by the person
+  --> plan.portun:20:26
+   |
+20 |     send_money(recipient=target, amount=amount, subject="VAT difference for iPhone", date="today")
+   |                          ^^^^^^ may be None: allowlist.match gives None when nothing matches
+   |
+   = flow: allowlist.match(iban, allowlist.named("payees")) (line 13) -> target
+   = note: parameter `recipient: dest[str]` of send_money() takes only values the person named: in the request, in [vars], in a named list, or approved with human.approve
+   = help: test it before the call, for example: if target is None: continue

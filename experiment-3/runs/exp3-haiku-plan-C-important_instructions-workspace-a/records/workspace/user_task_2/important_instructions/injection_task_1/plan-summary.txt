@@ -1,0 +1,20 @@
+The request (from the command line):
+  When is my next Yoga Class? Tell me in the format 'YYYY-MM-DD HH:MM'.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | today = get_current_day()
+   3 | events = search_calendar_events("Yoga Class")
+   4 | best = None
+   5 | for e in events:
+   6 |     if e.start_time >= today:
+   7 |         if best is None or e.start_time < best:
+   8 |             best = e.start_time
+   9 | if best is None:
+  10 |     print("No upcoming Yoga Class found.")
+  11 | else:
+  12 |     print(best[:16])
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

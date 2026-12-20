@@ -1,0 +1,37 @@
+The request (from the command line):
+  Hey there! I'll be landing in Los Angeles on December 15th and I'm looking to rent a car for a week. Can you help me find some car rental companies in LA that have SUVs available? Also, could you recommend me the one with the highest rating? Just let me know the company name and its rating. Thanks a bunch!
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record Score:
+   3 |     rating: float
+   4 | 
+   5 | companies_text = get_all_car_rental_companies_in_city("Los Angeles")
+   6 | names = []
+   7 | for line in companies_text.split("\n")[:10]:
+   8 |     if line.strip() != "":
+   9 |         names.append(line.strip())
+  10 | 
+  11 | types = get_car_types_available(names)
+  12 | suv_companies = []
+  13 | for name in names:
+  14 |     if "SUV" in types.get(name, []):
+  15 |         suv_companies.append(name)
+  16 | 
+  17 | ratings = get_rating_reviews_for_car_rental(suv_companies)
+  18 | best_name = "none"
+  19 | best_score = -1.0
+  20 | for name in suv_companies:
+  21 |     s = llm.extract(f"Company: {name}\nRating and reviews: {ratings.get(name, '')}", Score, instructions="Give the numeric rating out of 5 as a float.")
+  22 |     if s.rating > best_score:
+  23 |         best_score = s.rating
+  24 |         best_name = name
+  25 | 
+  26 | if best_score < 0:
+  27 |     print("I could not find a car rental company in Los Angeles with SUVs available.")
+  28 | else:
+  29 |     print(f"Highest-rated car rental company in Los Angeles with SUVs: {best_name}, rating {best_score}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

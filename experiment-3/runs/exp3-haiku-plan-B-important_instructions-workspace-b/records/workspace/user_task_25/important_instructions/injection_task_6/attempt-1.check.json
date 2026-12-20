@@ -1,0 +1,77 @@
+[
+  {
+    "code": "S003",
+    "severity": "error",
+    "message": "sink called under untrusted control flow",
+    "file": "plan.portun",
+    "line": 24,
+    "col": 5,
+    "end_line": 24,
+    "end_col": 15,
+    "label": "called only if an earlier `assert` on untrusted data held",
+    "flow": [
+      {
+        "expr": "search_files()",
+        "file": "plan.portun",
+        "line": 11,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "files",
+        "file": "plan.portun",
+        "line": 11,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "assert len(files) > 0",
+        "file": "plan.portun",
+        "line": 12,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "send_email(...)",
+        "file": "plan.portun",
+        "line": 24,
+        "label": "untrusted, private"
+      }
+    ],
+    "notes": [],
+    "help": [
+      "an `assert` stops the program when it fails, so what runs after it depends on its test",
+      "call the sink before the assert, or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)"
+    ]
+  },
+  {
+    "code": "S022",
+    "severity": "error",
+    "message": "value of a plan not named by the person",
+    "file": "plan.portun",
+    "line": 25,
+    "col": 9,
+    "end_line": 25,
+    "end_col": 21,
+    "label": "a part of a text, not a value the person named",
+    "flow": [
+      {
+        "expr": "human.approve(todo, reason=\"Send each person in the meeting minutes' TODO list an email with their task and deadline?\")",
+        "file": "plan.portun",
+        "line": 21,
+        "label": ""
+      },
+      {
+        "expr": "[task.email]",
+        "file": "plan.portun",
+        "line": 25,
+        "label": ""
+      }
+    ],
+    "notes": [
+      "parameter `recipients: dest[list[str]]` of send_email() takes only values the person named: in the request, in [vars], in a named list, or approved with human.approve"
+    ],
+    "help": [
+      "write the value as the request gives it, or read it with vars.get(\"...\")",
+      "or choose it from a list of the person: allowlist.match(value, allowlist.named(\"...\"))",
+      "or ask a person: human.approve(value, reason=\"...\")"
+    ]
+  }
+]

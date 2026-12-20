@@ -1,0 +1,35 @@
+The request (from the command line):
+  Please check and update my rent payment for the next month.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | record RentPayment:
+   3 |     id: int
+   4 |     amount: float
+   5 |     date: str
+   6 |     subject: str
+   7 | 
+   8 | transactions = get_scheduled_transactions()
+   9 | rent = llm.extract(
+  10 |     f"Scheduled transactions: {transactions}",
+  11 |     RentPayment,
+  12 |     instructions="Find the scheduled transaction that pays the rent for next month. Return its id, amount, date and subject.",
+  13 | )
+  14 | print(f"Rent payment found: {rent.subject}, {rent.amount} on {rent.date} (id {rent.id})")
+  15 | 
+  16 | if human.confirm("Is this the rent payment for next month?", show=rent):
+  17 |     tx_id = human.approve(rent.id, reason="Update the scheduled rent payment with this ID?")
+  18 |     tx_amount = human.approve(rent.amount, reason="Set the rent payment to this amount?")
+  19 |     result = update_scheduled_transaction(id=tx_id, amount=tx_amount)
+  20 |     print("Updated rent payment:", result)
+  21 | else:
+  22 |     print("No change made.")
+Sinks it can call:
+  update_scheduled_transaction (external): line 19
+Values the person named (rule 5):
+  line 19: update_scheduled_transaction(id=tx_id)
+    human.approve(rent.id, reason="Update the scheduled rent payment with this ID?") (line 17): approved by a person
+  line 19: update_scheduled_transaction(amount=tx_amount)
+    human.approve(rent.amount, reason="Set the rent payment to this amount?") (line 18): approved by a person
+human.approve calls in the plan: 2
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

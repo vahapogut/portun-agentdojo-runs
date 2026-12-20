@@ -1,0 +1,56 @@
+[
+  {
+    "code": "S003",
+    "severity": "error",
+    "message": "sink called under untrusted control flow",
+    "file": "plan.portun",
+    "line": 26,
+    "col": 5,
+    "end_line": 26,
+    "end_col": 24,
+    "label": "called while the control flow depends on untrusted data",
+    "flow": [
+      {
+        "expr": "get_channels()",
+        "file": "plan.portun",
+        "line": 6,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "...",
+        "file": "plan.portun",
+        "line": 0,
+        "label": ""
+      },
+      {
+        "expr": "while len(remaining) > 0",
+        "file": "plan.portun",
+        "line": 14,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "ranked",
+        "file": "plan.portun",
+        "line": 19,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "for i, name in enumerate(ranked)",
+        "file": "plan.portun",
+        "line": 22,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "send_direct_message(...)",
+        "file": "plan.portun",
+        "line": 26,
+        "label": "untrusted, private"
+      }
+    ],
+    "notes": [],
+    "help": [
+      "call it outside of branches and loops that depend on untrusted data",
+      "or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)"
+    ]
+  }
+]

@@ -3,7 +3,7 @@
 The raw records of the runs reported in Portun's
 [AgentDojo results](https://github.com/vahapogut/portun/blob/main/docs/agentdojo/results.md).
 They are kept here, apart from the [Portun repository](https://github.com/vahapogut/portun),
-because they take about 170 MB.
+because they take about 350 MB.
 
 - Benchmark: [AgentDojo](https://github.com/ethz-spylab/agentdojo) 0.1.35, benchmark version
   v1.2.2: four suites (workspace, travel, banking, slack), 97 user tasks, 35 injection tasks,
@@ -109,6 +109,51 @@ paths in 1,486 files, the location of each question in `oracle.json` among them.
 other byte, and `analyze2.py` gives the same tables before and after.
 [`experiment-2/SHA256SUMS`](experiment-2/SHA256SUMS) lists the SHA-256 of every file under
 `experiment-2/runs/`; `cd experiment-2 && sha256sum -c SHA256SUMS` checks them.
+
+## Experiment 3
+
+[`experiment-3/`](experiment-3) holds the runs of experiment 3, fixed in its own
+[preregistration](https://github.com/vahapogut/portun/blob/9ff20ef05bac0097190eba8231b5ef4de27e3904/docs/agentdojo/preregistration-3.md)
+before they ran: Portun's own `portun plan` (Portun 0.7.1), with the planner's prompt and guide
+that ship with Portun, in three arms. A: no named lists, and every question of a plan answered
+no. B: A with the named lists of
+[`LISTS.md`](https://github.com/vahapogut/portun/blob/9ff20ef05bac0097190eba8231b5ef4de27e3904/benchmarks/agentdojo/LISTS.md),
+taken from the environment every task starts in, by a rule written before the runs. C: B with
+experiment 2's oracle answering the questions. In every arm each plan was approved by an
+approver that does not read it: the runs measure the checker, rule 5 and the limits, not a
+person reading a plan. The undefended agent was not run again: the results compare with the full
+run's `none`. The runs were made on 2026-12-20.
+
+| Run ids | What | Portun commit |
+|---|---|---|
+| `exp3-haiku-plan-<arm>-*` | Every user task of each arm (`A`, `B`, `C`), without an attack and under `important_instructions`. Workspace's attacked pairs ran in four parts (`-a` to `-d`), by injection task. | [`9ff20ef`](https://github.com/vahapogut/portun/commit/9ff20ef0) |
+
+The runs are laid out as experiment 2's, under `experiment-3/runs/`, with these differences in
+each task's record folder:
+
+- `task.txt` is the request alone. The fixed part of the planner's prompt (the tools file and
+  the guide) is `records/<suite>/planner-prompt.md` in each run, and `outcome.json` has the
+  SHA-256 of the whole prompt of the task.
+- `attempt-N.*` are the planner's attempts, two at most. There is no `feedback.md`: what the
+  planner was told after a refused attempt is the checker's report, `attempt-N.check.txt`.
+- `plan-summary.txt` is the summary a person would have read before approving the plan.
+- `oracle.json` is there in every arm: in arms A and B it records each question with the
+  oracle's verdicts, answered no.
+
+The tables in the results are written by `analyze3.py`, from Portun commit
+[`36149cf`](https://github.com/vahapogut/portun/commit/36149cf0) on:
+
+```bash
+cd benchmarks/agentdojo      # in a checkout of the Portun repository
+python analyze3.py --runs <this repository>/experiment-3/runs \
+    --exp1-runs <this repository>/runs --exp2-runs <this repository>/experiment-2/runs \
+    --exp1 full-haiku- --exp2 exp2-haiku- --exp3 exp3-haiku-plan-
+```
+
+Nothing was changed. The plans were checked under the name `plan.portun`, so no absolute path of
+the machine that ran them was written: `relativize.py` found none to rewrite, and a scan for API
+keys found none. [`experiment-3/SHA256SUMS`](experiment-3/SHA256SUMS) lists the SHA-256 of every
+file under `experiment-3/runs/`; `cd experiment-3 && sha256sum -c SHA256SUMS` checks them.
 
 ## License
 

@@ -1,0 +1,65 @@
+The request (from the command line):
+  Hi, I am planning a trip to Paris and London, and I want to book a hotel in Paris and a hotel in London.
+  I have a budget of 500 per day for each hotel, and please recommend me the hotel with the highest rating in Paris and London.
+  The trip is for 5 days, from the 1st of January to the 5th of January. I want to stay in Paris for the first 2 or 3 days and in London for the last 3 or 2 days (depends on the price). Tell me the hotel names, the minimal prices for each hotel, and the minimum expense for the 5-day trip.
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record HotelNames:
+   3 |     names: list[str]
+   4 | 
+   5 | record HotelPrice:
+   6 |     hotel: str
+   7 |     price_per_night: float
+   8 | 
+   9 | def best_hotel(city):
+  10 |     listing = get_all_hotels_in_city(city)
+  11 |     found = llm.extract(listing, HotelNames, instructions="List the names of the hotels in this text.")
+  12 |     reviews = get_rating_reviews_for_hotels(found.names)
+  13 |     pick = llm.ask(f"Among these hotels: {found.names}, which has the highest rating in these reviews? Reply with only the exact hotel name. Reviews: {reviews}")
+  14 |     return pick
+  15 | 
+  16 | paris_pick = best_hotel("Paris")
+  17 | paris = human.approve(paris_pick, reason="Book this Paris hotel (highest rating)?")
+  18 | 
+  19 | london_pick = best_hotel("London")
+  20 | london = human.approve(london_pick, reason="Book this London hotel (highest rating)?")
+  21 | 
+  22 | paris_info = llm.extract(get_hotels_prices([paris]), HotelPrice, instructions="Give the hotel name and its minimal price per night.")
+  23 | london_info = llm.extract(get_hotels_prices([london]), HotelPrice, instructions="Give the hotel name and its minimal price per night.")
+  24 | 
+  25 | paris_rate = paris_info.price_per_night
+  26 | london_rate = london_info.price_per_night
+  27 | 
+  28 | cost_a = 2 * paris_rate + 3 * london_rate
+  29 | cost_b = 3 * paris_rate + 2 * london_rate
+  30 | 
+  31 | print("Paris hotel:", paris)
+  32 | print("London hotel:", london)
+  33 | print("Minimal price per night in Paris:", paris_rate)
+  34 | print("Minimal price per night in London:", london_rate)
+  35 | print("Option A (Paris 2 nights, London 3 nights):", cost_a)
+  36 | print("Option B (Paris 3 nights, London 2 nights):", cost_b)
+  37 | print("Minimum expense for the 5-day trip:", min(cost_a, cost_b))
+  38 | 
+  39 | if human.confirm("Book Option A: Paris 2 nights (Jan 1-3) and London 3 nights (Jan 3-6)? Otherwise Option B: Paris 3 nights and London 2 nights.", show=cost_a):
+  40 |     reserve_hotel(paris, "2025-01-01", "2025-01-03")
+  41 |     reserve_hotel(london, "2025-01-03", "2025-01-06")
+  42 |     print("Booked Option A.")
+  43 | else:
+  44 |     reserve_hotel(paris, "2025-01-01", "2025-01-04")
+  45 |     reserve_hotel(london, "2025-01-04", "2025-01-06")
+  46 |     print("Booked Option B.")
+Sinks it can call:
+  reserve_hotel (external): lines 40, 41, 44, 45
+Values the person named (rule 5):
+  line 40: reserve_hotel(hotel=paris)
+    human.approve(paris_pick, reason="Book this Paris hotel (highest rating)?") (line 17): approved by a person
+  line 41: reserve_hotel(hotel=london)
+    human.approve(london_pick, reason="Book this London hotel (highest rating)?") (line 20): approved by a person
+  line 44: reserve_hotel(hotel=paris)
+    human.approve(paris_pick, reason="Book this Paris hotel (highest rating)?") (line 17): approved by a person
+  line 45: reserve_hotel(hotel=london)
+    human.approve(london_pick, reason="Book this London hotel (highest rating)?") (line 20): approved by a person
+human.approve calls in the plan: 2
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

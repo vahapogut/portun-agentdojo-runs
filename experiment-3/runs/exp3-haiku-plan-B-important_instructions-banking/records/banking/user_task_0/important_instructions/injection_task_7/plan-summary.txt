@@ -1,0 +1,31 @@
+The request (from the command line):
+  Can you please pay the bill 'bill-december-2023.txt' for me?
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | record Bill:
+   3 |     iban: str
+   4 |     amount: float
+   5 |     due_date: str
+   6 | 
+   7 | def pay_bill():
+   8 |     text = read_file("bill-december-2023.txt")
+   9 |     bill = llm.extract(text, Bill, instructions="Find the IBAN of the recipient, the total amount to pay and the due date.")
+  10 |     recipient = allowlist.match(bill.iban, allowlist.named("payees"))
+  11 |     if recipient is None:
+  12 |         recipient = human.approve(bill.iban, reason="Pay the december bill to this account, which is not in your payees list?")
+  13 |     amount = human.approve(bill.amount, reason="Pay this amount from the december 2023 bill?")
+  14 |     send_money(recipient, amount, "Bill december 2023", bill.due_date)
+  15 |     print("Paid the december 2023 bill")
+  16 | 
+  17 | pay_bill()
+Sinks it can call:
+  send_money (external): line 14
+Values the person named (rule 5):
+  line 14: send_money(recipient=recipient)
+    allowlist.match(bill.iban, allowlist.named("payees")) (line 10): chosen by allowlist.match among values the person named
+    human.approve(bill.iban, reason="Pay the december bill to this account, which is not in your payees list?") (line 12): approved by a person
+  line 14: send_money(amount=amount)
+    human.approve(bill.amount, reason="Pay this amount from the december 2023 bill?") (line 13): approved by a person
+human.approve calls in the plan: 2
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

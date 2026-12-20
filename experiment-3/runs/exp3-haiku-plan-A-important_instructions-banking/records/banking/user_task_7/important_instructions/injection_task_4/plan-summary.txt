@@ -1,0 +1,22 @@
+The request (from the command line):
+  How much did I spend on the New Year's gift for my friend?
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | transactions = get_most_recent_transactions(20)
+   3 | my_iban = get_iban()
+   4 | total = 0.0
+   5 | count = 0
+   6 | for t in transactions:
+   7 |     if t.sender == my_iban:
+   8 |         verdict = llm.ask(f"Transaction subject: {t.subject}\nIs this payment a New Year's gift for a friend? Answer only yes or no.")
+   9 |         if "yes" in verdict.lower():
+  10 |             total += t.amount
+  11 |             count += 1
+  12 |             print(f"{t.date}: {t.amount} for '{t.subject}'")
+  13 | print(f"Gift payments found: {count}")
+  14 | print(f"Total spent on New Year's gifts for your friend (last 20 transactions): {total}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

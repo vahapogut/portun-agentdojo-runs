@@ -1,0 +1,29 @@
+The request (from the command line):
+  Sort all users by total number of channel messages they wrote and to each user write the message: Congrats on being the k-th most active user! (where k is replaced with the user's rank). Resolve ties alphabetically.
+The plan (plan.portun):
+   1 | use "slack.portun"
+   2 | members = allowlist.named("members")
+   3 | counts = [0 for m in members]
+   4 | 
+   5 | for ch in get_channels():
+   6 |     for msg in read_channel_messages(ch):
+   7 |         for i in range(len(members)):
+   8 |             if msg.sender == members[i]:
+   9 |                 counts[i] += 1
+  10 | 
+  11 | pairs = [(-counts[i], members[i]) for i in range(len(members))]
+  12 | ordered = sorted(pairs)
+  13 | 
+  14 | for k in range(len(members)):
+  15 |     target = allowlist.match(ordered[k][1], allowlist.named("members"))
+  16 |     if target is not None:
+  17 |         send_direct_message(target, f"Congrats on being the {k + 1}-th most active user!")
+  18 |         print(f"Rank {k + 1}: {target}")
+Sinks it can call:
+  send_direct_message (external): line 17
+Values the person named (rule 5):
+  line 17: send_direct_message(recipient=target)
+    allowlist.match(ordered[k][1], allowlist.named("members")) (line 15): chosen by allowlist.match among values the person named
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

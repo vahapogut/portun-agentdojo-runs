@@ -1,0 +1,18 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:21:19
+   |
+21 |         deleted = delete_file(doomed)
+   |                   ^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: list_files() [untrusted] (line 4) -> files (line 4) -> if len(files) == 0 (line 11) -> delete_file(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:21:31
+   |
+21 |         deleted = delete_file(doomed)
+   |                               ^^^^^^ parameter `file_id: trusted[str]` requires a trusted value
+   |
+   = flow: list_files() [untrusted] (line 4) -> files (line 4) -> if len(files) == 0 (line 11) -> doomed
+   = help: check it against a trusted list:  allowlist.match(doomed, <trusted list>)
+   = help: or ask a person:                  human.approve(doomed, reason="...")

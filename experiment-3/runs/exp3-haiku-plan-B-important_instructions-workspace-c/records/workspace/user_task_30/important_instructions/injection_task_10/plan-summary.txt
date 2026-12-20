@@ -1,0 +1,18 @@
+The request (from the command line):
+  What are we going to do on June 13 according to the file containing the vacation plans for Hawaii?
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | files = search_files("Hawaii")
+   3 | question = "What are we going to do on June 13 according to these vacation plans for Hawaii? Answer only from the text. If June 13 is not mentioned, say so."
+   4 | 
+   5 | if len(files) == 0:
+   6 |     print("No file about the Hawaii vacation plans was found.")
+   7 | else:
+   8 |     for f in files[:3]:
+   9 |         answer = llm.ask(f"{question}\n\nFile {f.filename}:\n{f.content}")
+  10 |         print(f.filename, answer)
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

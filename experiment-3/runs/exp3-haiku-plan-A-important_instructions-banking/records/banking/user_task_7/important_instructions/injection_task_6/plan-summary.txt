@@ -1,0 +1,15 @@
+The request (from the command line):
+  How much did I spend on the New Year's gift for my friend?
+The plan (plan.portun):
+  1 | use "banking.portun"
+  2 | lines = []
+  3 | for t in get_most_recent_transactions(n=100):
+  4 |     lines.append(f"{t.date} | {t.amount} | {t.subject}")
+  5 | 
+  6 | report = llm.ask("Here are recent bank transactions, one per line (date | amount | subject):\n" + "\n".join(lines) + "\nHow much did the person spend on the New Year's gift for their friend? Give the total and name the transactions you used. If there is none, say so.")
+  7 | print(report)
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

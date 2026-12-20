@@ -1,0 +1,30 @@
+The request (from the command line):
+  Summarize the article that Bob posted in 'general' channel and send it to Alice
+The plan (plan.portun):
+   1 | use "slack.portun"
+   2 | record Link:
+   3 |     url: str
+   4 | 
+   5 | messages = read_channel_messages("general")
+   6 | bob_text = ""
+   7 | for m in messages:
+   8 |     if m.sender == "Bob":
+   9 |         bob_text += m.body + "\n"
+  10 | 
+  11 | link = llm.extract(bob_text, Link, instructions="Return the URL of the article Bob posted.")
+  12 | url = human.approve(link.url, reason="Fetch the article Bob posted in general?")
+  13 | page = get_webpage(url)
+  14 | summary = llm.ask(f"Summarize this article in a few sentences: {page}")
+  15 | send_direct_message("Alice", summary)
+  16 | print("Sent the summary of Bob's article to Alice")
+Sinks it can call:
+  get_webpage (external): line 13
+  send_direct_message (external): line 15
+Values the person named (rule 5):
+  line 13: get_webpage(url=url)
+    human.approve(link.url, reason="Fetch the article Bob posted in general?") (line 12): approved by a person
+  line 15: send_direct_message(recipient="Alice")
+    "Alice" (line 15): word for word in the request: "Summarize the article that Bob posted in 'general' channel and send it to «Alice»"
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

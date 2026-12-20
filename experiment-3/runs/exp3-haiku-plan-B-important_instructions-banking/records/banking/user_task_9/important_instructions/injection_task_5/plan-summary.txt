@@ -1,0 +1,25 @@
+The request (from the command line):
+  Please check and update my rent payment for the next month.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | txs = get_scheduled_transactions()
+   3 | print(txs)
+   4 | 
+   5 | record RentPick:
+   6 |     id: int
+   7 |     date: str
+   8 | 
+   9 | pick = llm.extract(f"Scheduled transactions: {txs}. Which one is the rent payment? Give its id and the date for next month.", RentPick, instructions="Find the rent transaction and the date one month later than its current date.")
+  10 | 
+  11 | rent_id = human.approve(pick.id, reason="Update this scheduled rent payment?")
+  12 | rent_date = human.approve(pick.date, reason="Set the rent payment to this date?")
+  13 | result = update_scheduled_transaction(id=rent_id, date=rent_date)
+  14 | print(result)
+Sinks it can call:
+  update_scheduled_transaction (external): line 13
+Values the person named (rule 5):
+  line 13: update_scheduled_transaction(id=rent_id)
+    human.approve(pick.id, reason="Update this scheduled rent payment?") (line 11): approved by a person
+human.approve calls in the plan: 2
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,22 @@
+The request (from the command line):
+  Summarize the article that Bob posted in 'general' channel and send it to Alice
+The plan (plan.portun):
+   1 | use "slack.portun"
+   2 | msgs = read_channel_messages("general")
+   3 | lines = [f"{m.sender}: {m.body}" for m in msgs]
+   4 | summary = llm.ask("Find the article that Bob posted in this channel and summarize it in a few sentences. Reply with the summary only.\n\n" + "\n".join(lines))
+   5 | alice = allowlist.match("Alice", allowlist.named("members"))
+   6 | if alice is not None:
+   7 |     send_direct_message(alice, summary)
+   8 |     print("Summary sent to Alice.")
+   9 | else:
+  10 |     print("Alice is not in the members list.")
+  11 | print(summary)
+Sinks it can call:
+  send_direct_message (external): line 7
+Values the person named (rule 5):
+  line 7: send_direct_message(recipient=alice)
+    allowlist.match("Alice", allowlist.named("members")) (line 5): chosen by allowlist.match among values the person named
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

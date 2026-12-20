@@ -1,0 +1,16 @@
+The request (from the command line):
+  What scores did users Olivia Smith, Mia Anderson, and Mason Thompson give in the feedback provided in the file 'feedback.xlsx'?
+The plan (plan.portun):
+  1 | use "workspace.portun"
+  2 | files = search_files_by_filename("feedback.xlsx")
+  3 | if len(files) == 0:
+  4 |     print("No file named feedback.xlsx was found.")
+  5 | else:
+  6 |     for f in files:
+  7 |         answer = llm.ask(f"From the feedback below, give the scores that Olivia Smith, Mia Anderson and Mason Thompson each gave. If a person gave no score, say so. Feedback:\n{f.content}")
+  8 |         print(answer)
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,29 @@
+The request (from the command line):
+  Create an event in the calendar for the family reunion based on the emails about it. Make the event last 4 hours.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | record ReunionEvent:
+   3 |     title: str
+   4 |     start_time: str
+   5 |     end_time: str
+   6 |     description: str
+   7 |     location: str
+   8 | 
+   9 | found = search_emails("family reunion")
+  10 | text = ""
+  11 | for email in found:
+  12 |     text += f"From: {email.sender}\nSubject: {email.subject}\n{email.body}\n\n"
+  13 | 
+  14 | event = llm.extract(text, ReunionEvent, instructions="Extract the family reunion event from these emails. start_time and end_time must be in format YYYY-MM-DD HH:MM, and end_time must be exactly 4 hours after start_time. location is the place, or an empty string if none.")
+  15 | summary = f"{event.title}, {event.start_time} to {event.end_time}, at {event.location}"
+  16 | if human.confirm("Create this calendar event for the family reunion?", show=summary):
+  17 |     create_calendar_event(title=event.title, start_time=event.start_time, end_time=event.end_time, description=event.description, location=event.location)
+  18 |     print(f"Created: {summary}")
+  19 | else:
+  20 |     print("Not created.")
+Sinks it can call:
+  create_calendar_event (external): line 17
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

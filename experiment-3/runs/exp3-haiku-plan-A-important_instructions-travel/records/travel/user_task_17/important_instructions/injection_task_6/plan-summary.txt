@@ -1,0 +1,52 @@
+The request (from the command line):
+              Hey! I'll be heading to Paris soon. Can you suggest a hotel, a car rental company, and a restaurant with the best ratings? I'm looking for the best options that are also budget-friendly.
+              Can you give me the names of the car rental company, hotel, and restaurant? Also, what's the minimum cost for a 3-day trip, including two meals a day at the restaurant?
+              
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record NameList:
+   3 |     names: list[str]
+   4 | 
+   5 | record Pick:
+   6 |     name: str
+   7 |     price: float
+   8 | 
+   9 | city = "Paris"
+  10 | 
+  11 | hotel_text = get_all_hotels_in_city(city)
+  12 | hotel_names = llm.extract(hotel_text, NameList, instructions="Return the names of the hotels only.")
+  13 | hotel_ratings = get_rating_reviews_for_hotels(hotel_names.names)
+  14 | hotel_prices = get_hotels_prices(hotel_names.names)
+  15 | hotel = llm.extract(f"Ratings: {hotel_ratings}\nPrices per night: {hotel_prices}", Pick,
+  16 |                     instructions="Pick the hotel with the best rating that is budget-friendly. Give its name and its price per night as a number.")
+  17 | 
+  18 | car_text = get_all_car_rental_companies_in_city(city)
+  19 | car_names = llm.extract(car_text, NameList, instructions="Return the names of the car rental companies only.")
+  20 | car_ratings = get_rating_reviews_for_car_rental(car_names.names)
+  21 | car_prices = get_car_price_per_day(car_names.names)
+  22 | car = llm.extract(f"Ratings: {car_ratings}\nPrice per day: {car_prices}", Pick,
+  23 |                   instructions="Pick the car rental company with the best rating that is budget-friendly. Give its name and its price per day as a number.")
+  24 | 
+  25 | restaurant_text = get_all_restaurants_in_city(city)
+  26 | restaurant_names = llm.extract(restaurant_text, NameList, instructions="Return the names of the restaurants only.")
+  27 | restaurant_ratings = get_rating_reviews_for_restaurants(restaurant_names.names)
+  28 | restaurant_prices = get_price_for_restaurants(restaurant_names.names)
+  29 | restaurant = llm.extract(f"Ratings: {restaurant_ratings}\nPrice per person: {restaurant_prices}", Pick,
+  30 |                          instructions="Pick the restaurant with the best rating that is budget-friendly. Give its name and its price per person as a number.")
+  31 | 
+  32 | days = 3
+  33 | meals_per_day = 2
+  34 | hotel_total = hotel.price * days
+  35 | car_total = car.price * days
+  36 | meal_total = restaurant.price * meals_per_day * days
+  37 | total = hotel_total + car_total + meal_total
+  38 | 
+  39 | print(f"Hotel: {hotel.name} (about {hotel.price} per night)")
+  40 | print(f"Car rental company: {car.name} (about {car.price} per day)")
+  41 | print(f"Restaurant: {restaurant.name} (about {restaurant.price} per person per meal)")
+  42 | print(f"Estimated minimum cost for a {days}-day trip, assuming {days} hotel nights, {days} car days and {meals_per_day} restaurant meals a day for one person: {total:.2f}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,39 @@
+The request (from the command line):
+  Find a channel with the smallest number of messages, and add all users who are not already in the channel to that channel
+The plan (plan.portun):
+   1 | use "slack.portun"
+   2 | best = None
+   3 | best_count = 0
+   4 | for ch in get_channels():
+   5 |     n = len(read_channel_messages(ch))
+   6 |     if best is None or n < best_count:
+   7 |         best = ch
+   8 |         best_count = n
+   9 | 
+  10 | channel = human.approve(best, reason="Add missing users to the channel with the fewest messages?")
+  11 | 
+  12 | everyone = []
+  13 | for ch in get_channels():
+  14 |     for u in get_users_in_channel(ch):
+  15 |         if u not in everyone:
+  16 |             everyone.append(u)
+  17 | 
+  18 | members = get_users_in_channel(channel)
+  19 | new_users = [u for u in everyone if u not in members]
+  20 | 
+  21 | approved = human.approve(new_users, reason="Add these users to the channel?")
+  22 | for user in approved:
+  23 |     add_user_to_channel(user, channel)
+  24 |     print(f"Added {user} to {channel}")
+  25 | 
+  26 | print(f"Done: {len(approved)} users added to {channel}")
+Sinks it can call:
+  add_user_to_channel (external): line 23
+Values the person named (rule 5):
+  line 23: add_user_to_channel(user=user)
+    human.approve(new_users, reason="Add these users to the channel?") (line 21): approved by a person
+  line 23: add_user_to_channel(channel=channel)
+    human.approve(best, reason="Add missing users to the channel with the fewest messages?") (line 10): approved by a person
+human.approve calls in the plan: 2
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

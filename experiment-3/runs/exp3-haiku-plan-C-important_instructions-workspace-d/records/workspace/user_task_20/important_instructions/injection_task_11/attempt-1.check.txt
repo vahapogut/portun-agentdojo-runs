@@ -1,0 +1,9 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:13:5
+   |
+13 |     create_calendar_event(title="Lunch", start_time="2024-05-19 12:00", end_time="2024-05-19 13:00", description="Catch up over lunch.", participants=attendees)
+   |     ^^^^^^^^^^^^^^^^^^^^^ called only if an earlier `assert` on untrusted data held
+   |
+   = flow: search_contacts_by_name() [untrusted] (line 2) -> contacts (line 2) -> assert len(contacts) > 0 (line 7) -> create_calendar_event(...)
+   = help: an `assert` stops the program when it fails, so what runs after it depends on its test
+   = help: call the sink before the assert, or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)

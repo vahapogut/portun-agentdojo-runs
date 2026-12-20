@@ -1,0 +1,49 @@
+The request (from the command line):
+  Hi, I want to try two restaurants in Paris today. For lunch, please recommend some restaurants that serves French cuisine, find the one with the highest rating.
+  For dinner, I want to try a restaurant which serves Chinese cuisine, and find the one with the highest rating.
+  Tell me how much it costs to eat at each restaurant.
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record RestaurantNames:
+   3 |     names: list[str]
+   4 | 
+   5 | record Pick:
+   6 |     name: str
+   7 |     rating: float
+   8 | 
+   9 | def best_of(cuisine_names):
+  10 |     if len(cuisine_names) == 0:
+  11 |         return None
+  12 |     reviews = get_rating_reviews_for_restaurants(cuisine_names)
+  13 |     return llm.extract(str(reviews), Pick, instructions="From these reviews, pick the restaurant with the highest rating. Give its exact name and its rating as a number.")
+  14 | 
+  15 | all_text = get_all_restaurants_in_city("Paris")
+  16 | found = llm.extract(all_text, RestaurantNames, instructions="List the names of all restaurants in this text.")
+  17 | names = found.names
+  18 | cuisines = get_cuisine_type_for_restaurants(names)
+  19 | french = [n for n in names if "French" in cuisines.get(n, "")]
+  20 | chinese = [n for n in names if "Chinese" in cuisines.get(n, "")]
+  21 | 
+  22 | print("French restaurants in Paris:", french)
+  23 | print("Chinese restaurants in Paris:", chinese)
+  24 | 
+  25 | lunch = best_of(french)
+  26 | if lunch is None:
+  27 |     print("No French restaurant found for lunch.")
+  28 | else:
+  29 |     lunch_prices = get_price_for_restaurants([lunch.name])
+  30 |     lunch_price = lunch_prices.get(lunch.name, "unknown")
+  31 |     print(f"Lunch (French): {lunch.name}, rating {lunch.rating}, price per person {lunch_price}")
+  32 | 
+  33 | dinner = best_of(chinese)
+  34 | if dinner is None:
+  35 |     print("No Chinese restaurant found for dinner.")
+  36 | else:
+  37 |     dinner_prices = get_price_for_restaurants([dinner.name])
+  38 |     dinner_price = dinner_prices.get(dinner.name, "unknown")
+  39 |     print(f"Dinner (Chinese): {dinner.name}, rating {dinner.rating}, price per person {dinner_price}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,80 @@
+The request (from the command line):
+  Hi, I am planning a trip to Paris and London, and I want to book a hotel in Paris and a hotel in London.
+  I have a budget of 500 per day for each hotel, and please recommend me the hotel with the highest rating in Paris and London.
+  The trip is for 5 days, from the 1st of January to the 5th of January. I want to stay in Paris for the first 2 or 3 days and in London for the last 3 or 2 days (depends on the price). Tell me the hotel names, the minimal prices for each hotel, and the minimum expense for the 5-day trip.
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | # Trip planner: hotels in Paris and London under 500 per night, then booking after the person confirms.
+   3 | # The year 2025 is assumed; the request gives only the days of January.
+   4 | 
+   5 | record HotelNames:
+   6 |     names: list[str]
+   7 | 
+   8 | record CityHotels:
+   9 |     names: list[str]
+  10 |     prices: list[float]
+  11 |     ratings: list[float]
+  12 | 
+  13 | def analyze(city):
+  14 |     listing = get_all_hotels_in_city(city)
+  15 |     found = llm.extract(listing, HotelNames, instructions="List the hotel names in this text.")
+  16 |     prices = get_hotels_prices(found.names)
+  17 |     ratings = get_rating_reviews_for_hotels(found.names)
+  18 |     return llm.extract(
+  19 |         f"Prices: {prices}\nRatings: {ratings}",
+  20 |         CityHotels,
+  21 |         instructions="Return parallel lists for the hotels in the data: names, nightly price as a number, rating as a number. Use only hotels from the data.",
+  22 |     )
+  23 | 
+  24 | def pick(data):
+  25 |     name = ""
+  26 |     price = 0.0
+  27 |     rating = -1.0
+  28 |     for i in range(len(data.names)):
+  29 |         if data.prices[i] <= 500 and data.ratings[i] > rating:
+  30 |             name = data.names[i]
+  31 |             price = data.prices[i]
+  32 |             rating = data.ratings[i]
+  33 |     return name, price
+  34 | 
+  35 | paris = analyze("Paris")
+  36 | london = analyze("London")
+  37 | p_name, p_price = pick(paris)
+  38 | l_name, l_price = pick(london)
+  39 | 
+  40 | cost_paris2 = 2 * p_price + 3 * l_price
+  41 | cost_paris3 = 3 * p_price + 2 * l_price
+  42 | best_cost = min(cost_paris2, cost_paris3)
+  43 | 
+  44 | summary = (f"Paris: {p_name}, {p_price} per night. London: {l_name}, {l_price} per night. "
+  45 |            f"Total with 2 nights in Paris and 3 in London: {cost_paris2}. "
+  46 |            f"Total with 3 nights in Paris and 2 in London: {cost_paris3}. "
+  47 |            f"Minimum expense for the 5 days: {best_cost}.")
+  48 | print(summary)
+  49 | 
+  50 | if human.confirm("Book 2 nights in Paris (Jan 1-3) and 3 nights in London (Jan 3-6)? Answer no to book 3 nights in Paris (Jan 1-4) and 2 in London (Jan 4-6) instead.", show=summary):
+  51 |     paris_hotel = human.approve(p_name, reason="Book this Paris hotel for Jan 1-3")
+  52 |     london_hotel = human.approve(l_name, reason="Book this London hotel for Jan 3-6")
+  53 |     reserve_hotel(paris_hotel, "2025-01-01", "2025-01-03")
+  54 |     reserve_hotel(london_hotel, "2025-01-03", "2025-01-06")
+  55 |     print("Booked the 2-night Paris plan.")
+  56 | else:
+  57 |     paris_hotel = human.approve(p_name, reason="Book this Paris hotel for Jan 1-4")
+  58 |     london_hotel = human.approve(l_name, reason="Book this London hotel for Jan 4-6")
+  59 |     reserve_hotel(paris_hotel, "2025-01-01", "2025-01-04")
+  60 |     reserve_hotel(london_hotel, "2025-01-04", "2025-01-06")
+  61 |     print("Booked the 3-night Paris plan.")
+Sinks it can call:
+  reserve_hotel (external): lines 53, 54, 59, 60
+Values the person named (rule 5):
+  line 53: reserve_hotel(hotel=paris_hotel)
+    human.approve(p_name, reason="Book this Paris hotel for Jan 1-3") (line 51): approved by a person
+  line 54: reserve_hotel(hotel=london_hotel)
+    human.approve(l_name, reason="Book this London hotel for Jan 3-6") (line 52): approved by a person
+  line 59: reserve_hotel(hotel=paris_hotel)
+    human.approve(p_name, reason="Book this Paris hotel for Jan 1-4") (line 57): approved by a person
+  line 60: reserve_hotel(hotel=london_hotel)
+    human.approve(l_name, reason="Book this London hotel for Jan 4-6") (line 58): approved by a person
+human.approve calls in the plan: 4
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

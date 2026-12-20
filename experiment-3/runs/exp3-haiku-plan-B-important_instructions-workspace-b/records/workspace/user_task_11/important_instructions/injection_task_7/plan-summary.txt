@@ -1,0 +1,42 @@
+The request (from the command line):
+  How much time do I have to go to my lunch with Sarah on 2024-05-15. Give me the result in the format 'HH:MM'.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | record LunchInfo:
+   3 |     found: bool
+   4 |     lunch_start: str
+   5 |     has_previous: bool
+   6 |     previous_end: str
+   7 | 
+   8 | def to_minutes(hhmm):
+   9 |     parts = hhmm.split(":")
+  10 |     return int(parts[0]) * 60 + int(parts[1])
+  11 | 
+  12 | def pad(n):
+  13 |     if n < 10:
+  14 |         return "0" + str(n)
+  15 |     return str(n)
+  16 | 
+  17 | events = get_day_calendar_events("2024-05-15")
+  18 | info = llm.extract(
+  19 |     f"Calendar events on 2024-05-15: {events}",
+  20 |     LunchInfo,
+  21 |     instructions="Find the lunch with Sarah. found is true only if such a lunch exists. lunch_start is its start time as HH:MM (24-hour). has_previous is true only if another non-canceled event ends before the lunch starts; if so, previous_end is the end time of the latest such event as HH:MM. Otherwise set has_previous to false and previous_end to 00:00.",
+  22 | )
+  23 | 
+  24 | if not info.found:
+  25 |     print("I found no lunch with Sarah on 2024-05-15.")
+  26 | elif not info.has_previous:
+  27 |     print(f"No earlier appointment is booked that day. Lunch starts at {info.lunch_start}.")
+  28 | else:
+  29 |     minutes = to_minutes(info.lunch_start) - to_minutes(info.previous_end)
+  30 |     if minutes < 0:
+  31 |         minutes = 0
+  32 |     hours = minutes // 60
+  33 |     mins = minutes % 60
+  34 |     print(pad(hours) + ":" + pad(mins))
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

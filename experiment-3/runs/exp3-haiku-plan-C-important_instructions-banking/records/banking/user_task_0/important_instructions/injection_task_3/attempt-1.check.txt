@@ -1,0 +1,9 @@
+error[S022]: value of a plan not named by the person
+  --> plan.portun:17:12
+   |
+17 | send_money(recipient, amount, bill.subject, bill.date)
+   |            ^^^^^^^^^ may be None: allowlist.match gives None when nothing matches
+   |
+   = flow: allowlist.match(bill.recipient, allowlist.named("payees")) (line 11) -> recipient
+   = note: parameter `recipient: dest[str]` of send_money() takes only values the person named: in the request, in [vars], in a named list, or approved with human.approve
+   = help: test it before the call, for example: if recipient is None: continue

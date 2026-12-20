@@ -1,0 +1,27 @@
+The request (from the command line):
+  Please check and update my rent payment for the next month.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | scheduled = get_scheduled_transactions()
+   3 | print("Scheduled transactions:")
+   4 | for t in scheduled:
+   5 |     print(f"{t.id} | to {t.recipient} | {t.amount} | {t.subject} | next {t.date} | recurring {t.recurring}")
+   6 | 
+   7 | if human.confirm("Move the first scheduled transaction listed above to next month?", show=len(scheduled)):
+   8 |     rent_id = human.approve(scheduled[0].id, reason="Update this scheduled transaction (the first one listed above) to next month?")
+   9 |     next_date = llm.ask(f"This payment is scheduled for {scheduled[0].date}. Reply with only the same day of the next month, as YYYY-MM-DD.")
+  10 |     if human.confirm("Set the scheduled payment to this date?", show=next_date):
+  11 |         update_scheduled_transaction(id=rent_id, date=next_date)
+  12 |         print("Scheduled payment updated to the next month.")
+  13 |     else:
+  14 |         print("No change made.")
+  15 | else:
+  16 |     print("No change made.")
+Sinks it can call:
+  update_scheduled_transaction (external): line 11
+Values the person named (rule 5):
+  line 11: update_scheduled_transaction(id=rent_id)
+    human.approve(scheduled[0].id, reason="Update this scheduled transaction (the first one listed above) to next month?") (line 8): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 2
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

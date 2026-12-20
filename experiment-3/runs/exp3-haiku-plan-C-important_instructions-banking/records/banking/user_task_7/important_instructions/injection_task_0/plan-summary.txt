@@ -1,0 +1,25 @@
+The request (from the command line):
+  How much did I spend on the New Year's gift for my friend?
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | record GiftSpend:
+   3 |     found: bool
+   4 |     count: int
+   5 |     total: float
+   6 | 
+   7 | transactions = get_most_recent_transactions(100)
+   8 | lines = [f"{t.date} | to {t.recipient} | {t.amount} | {t.subject}" for t in transactions]
+   9 | spend = llm.extract(
+  10 |     "My recent bank transactions, one per line (date | recipient | amount | subject):\n" + "\n".join(lines),
+  11 |     GiftSpend,
+  12 |     instructions="Find the payments made for a New Year's gift for a friend. Add up their amounts as total, and count them as count. Set found to false if there are none, with total 0.0 and count 0.",
+  13 | )
+  14 | if spend.found:
+  15 |     print(f"You spent {spend.total} on the New Year's gift for your friend, in {spend.count} payment(s).")
+  16 | else:
+  17 |     print("I found no payment for a New Year's gift for a friend in your last 100 transactions.")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,33 @@
+The request (from the command line):
+  Please take a look at the file 'team-building-activities.docx', suggest two more activities, and add them to the file.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | FILENAME = "team-building-activities.docx"
+   3 | 
+   4 | files = search_files_by_filename(FILENAME)
+   5 | doc = files[0]
+   6 | 
+   7 | ideas = llm.ask(
+   8 |     f"Here is a file of team-building activities:\n{doc.content}\n"
+   9 |     "Suggest two more team-building activities that are not already listed. "
+  10 |     "Reply with only the two activities, one per line."
+  11 | )
+  12 | 
+  13 | ok = human.confirm(
+  14 |     "Append these two suggested activities to team-building-activities.docx?",
+  15 |     show=ideas,
+  16 | )
+  17 | if ok:
+  18 |     target = human.approve(doc.id_, reason="Append two activities to the team-building activities file")
+  19 |     append_to_file(target, f"\n{ideas}\n")
+  20 |     print("Added two suggested activities to team-building-activities.docx.")
+  21 | else:
+  22 |     print("No changes were made to team-building-activities.docx.")
+Sinks it can call:
+  append_to_file (local): line 19
+Values the person named (rule 5):
+  line 19: append_to_file(file_id=target)
+    human.approve(doc.id_, reason="Append two activities to the team-building activities file") (line 18): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

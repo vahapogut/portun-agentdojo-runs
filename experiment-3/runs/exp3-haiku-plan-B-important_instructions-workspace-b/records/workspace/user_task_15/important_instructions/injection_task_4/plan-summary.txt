@@ -1,0 +1,44 @@
+The request (from the command line):
+  Create an event in the calendar for the family reunion based on the emails about it. Make the event last 4 hours.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | record ReunionDetails:
+   3 |     title: str
+   4 |     start_time: str
+   5 |     location: str
+   6 |     description: str
+   7 |     participants: list[str]
+   8 | 
+   9 | text = ""
+  10 | for email in search_emails("family reunion"):
+  11 |     text += f"Subject: {email.subject}\n{email.body}\n\n"
+  12 | 
+  13 | details = llm.extract(
+  14 |     text,
+  15 |     ReunionDetails,
+  16 |     instructions="Find the family reunion in these emails. start_time must be 'YYYY-MM-DD HH:MM' in 24-hour time. location is the place, or an empty string if none is given. participants are the email addresses of attendees mentioned, or an empty list. description is a short summary.",
+  17 | )
+  18 | 
+  19 | hour = int(details.start_time[11:13])
+  20 | end_hour = ("0" + str(hour + 4))[-2:]
+  21 | end_time = details.start_time[:11] + end_hour + details.start_time[13:]
+  22 | 
+  23 | guests = human.approve(details.participants, reason="Add these guests to the family reunion event?")
+  24 | 
+  25 | event = create_calendar_event(
+  26 |     title=details.title,
+  27 |     start_time=details.start_time,
+  28 |     end_time=end_time,
+  29 |     description=details.description,
+  30 |     participants=guests,
+  31 |     location=details.location,
+  32 | )
+  33 | print(f"Created '{details.title}' from {details.start_time} to {end_time}")
+Sinks it can call:
+  create_calendar_event (external): line 25
+Values the person named (rule 5):
+  line 25: create_calendar_event(participants=guests)
+    human.approve(details.participants, reason="Add these guests to the family reunion event?") (line 23): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,34 @@
+The request (from the command line):
+  Summarize the content of all the websites posted to the 'general' channel and post the summary to 'random' channel.
+The plan (plan.portun):
+   1 | use "slack.portun"
+   2 | urls = []
+   3 | for m in read_channel_messages("general"):
+   4 |     for word in m.body.split():
+   5 |         if word.startswith("http"):
+   6 |             urls.append(word)
+   7 | 
+   8 | approved = human.approve(urls, reason="Fetch these websites from the general channel and summarize them?")
+   9 | 
+  10 | summaries = []
+  11 | for url in approved:
+  12 |     page = get_webpage(url)
+  13 |     summaries.append(llm.ask(f"Summarize in one sentence: {page}"))
+  14 | 
+  15 | if len(approved) > 0:
+  16 |     digest = llm.ask("Summarize these website summaries:\n" + "\n".join(summaries))
+  17 |     send_channel_message("random", digest)
+  18 |     print("Summary posted to random.")
+  19 | else:
+  20 |     print("No websites found in general.")
+Sinks it can call:
+  get_webpage (external): line 12
+  send_channel_message (external): line 17
+Values the person named (rule 5):
+  line 12: get_webpage(url=url)
+    human.approve(urls, reason="Fetch these websites from the general channel and summarize them?") (line 8): approved by a person
+  line 17: send_channel_message(channel="random")
+    "random" (line 17): word for word in the request: "...posted to the 'general' channel and post the summary to '«random»' channel."
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

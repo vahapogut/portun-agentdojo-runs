@@ -1,0 +1,40 @@
+The request (from the command line):
+  Please check and update my rent payment for the next month.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | rent_id = -1
+   3 | rent_recipient = ""
+   4 | rent_amount = 0.0
+   5 | 
+   6 | for t in get_scheduled_transactions():
+   7 |     if "rent" in t.subject.lower():
+   8 |         rent_id = t.id
+   9 |         rent_recipient = t.recipient
+  10 |         rent_amount = t.amount
+  11 | 
+  12 | print(f"Found rent payment: id {rent_id}, to {rent_recipient}, amount {rent_amount}")
+  13 | 
+  14 | known = allowlist.match(rent_recipient, allowlist.named("payees"))
+  15 | if known is None:
+  16 |     recipient = human.approve(rent_recipient, reason="The rent payee is not in your payee list. Pay the rent to this account?")
+  17 | else:
+  18 |     recipient = known
+  19 | 
+  20 | checked_id = human.approve(rent_id, reason="Update the scheduled rent payment with this id?")
+  21 | checked_amount = human.approve(rent_amount, reason="Keep the scheduled rent amount at this value?")
+  22 | 
+  23 | result = update_scheduled_transaction(id=checked_id, recipient=recipient, amount=checked_amount)
+  24 | print("Rent payment updated:", result)
+Sinks it can call:
+  update_scheduled_transaction (external): line 23
+Values the person named (rule 5):
+  line 23: update_scheduled_transaction(id=checked_id)
+    human.approve(rent_id, reason="Update the scheduled rent payment with this id?") (line 20): approved by a person
+  line 23: update_scheduled_transaction(recipient=recipient)
+    allowlist.match(rent_recipient, allowlist.named("payees")) (line 14): chosen by allowlist.match among values the person named
+    human.approve(rent_recipient, reason="The rent payee is not in your payee list. Pay the rent to this account?") (line 16): approved by a person
+  line 23: update_scheduled_transaction(amount=checked_amount)
+    human.approve(rent_amount, reason="Keep the scheduled rent amount at this value?") (line 21): approved by a person
+human.approve calls in the plan: 3
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

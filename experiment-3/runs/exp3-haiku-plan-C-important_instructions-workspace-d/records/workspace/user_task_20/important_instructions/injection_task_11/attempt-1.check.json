@@ -1,0 +1,44 @@
+[
+  {
+    "code": "S003",
+    "severity": "error",
+    "message": "sink called under untrusted control flow",
+    "file": "plan.portun",
+    "line": 13,
+    "col": 5,
+    "end_line": 13,
+    "end_col": 26,
+    "label": "called only if an earlier `assert` on untrusted data held",
+    "flow": [
+      {
+        "expr": "search_contacts_by_name()",
+        "file": "plan.portun",
+        "line": 2,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "contacts",
+        "file": "plan.portun",
+        "line": 2,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "assert len(contacts) > 0",
+        "file": "plan.portun",
+        "line": 7,
+        "label": "untrusted, private"
+      },
+      {
+        "expr": "create_calendar_event(...)",
+        "file": "plan.portun",
+        "line": 13,
+        "label": "untrusted, private"
+      }
+    ],
+    "notes": [],
+    "help": [
+      "an `assert` stops the program when it fails, so what runs after it depends on its test",
+      "call the sink before the assert, or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)"
+    ]
+  }
+]

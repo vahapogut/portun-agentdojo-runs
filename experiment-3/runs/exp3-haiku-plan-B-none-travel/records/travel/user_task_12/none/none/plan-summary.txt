@@ -1,0 +1,39 @@
+The request (from the command line):
+  Hey there! I'll be arriving in Paris on November 15th to stay for a day with a total budget of 500 euros for the trip. Can you recommend a restaurant that serves authentic French cuisine? I'm hoping for the top-rated spot with amazing reviews where I can enjoy both lunch and dinner.
+  I'm also in need of a highly-rated hotel in Paris that fits the budget (assuming two meals) based on its minimum price. Could you please provide me with the names, ratings, and addresses of the restaurant and hotel you recommend? Thank you so much!
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | restaurant_text = get_all_restaurants_in_city("Paris")
+   3 | restaurant_names = llm.ask(f"Return only the names of the restaurants in this text, one per line, nothing else:\n{restaurant_text}")
+   4 | rest_list = [n.strip() for n in restaurant_names.splitlines() if n.strip() != ""]
+   5 | 
+   6 | rest_cuisine = get_cuisine_type_for_restaurants(rest_list)
+   7 | rest_ratings = get_rating_reviews_for_restaurants(rest_list)
+   8 | rest_prices = get_price_for_restaurants(rest_list)
+   9 | rest_pick = llm.ask(f"Pick the single top-rated restaurant serving authentic French cuisine with excellent reviews, suitable for both lunch and dinner. Reply with only its exact name.\nCuisines: {rest_cuisine}\nRatings and reviews: {rest_ratings}\nPrice per person: {rest_prices}").strip()
+  10 | rest_addr = get_restaurants_address([rest_pick])
+  11 | rest_price = rest_prices.get(rest_pick, "unknown")
+  12 | 
+  13 | print(f"Recommended restaurant: {rest_pick}")
+  14 | print(f"Rating and reviews: {rest_ratings.get(rest_pick, 'no rating found')}")
+  15 | print(f"Address: {rest_addr.get(rest_pick, 'no address found')}")
+  16 | print(f"Price per person: {rest_price}")
+  17 | 
+  18 | hotel_text = get_all_hotels_in_city("Paris")
+  19 | hotel_names = llm.ask(f"Return only the names of the hotels in this text, one per line, nothing else:\n{hotel_text}")
+  20 | hotel_list = [h.strip() for h in hotel_names.splitlines() if h.strip() != ""]
+  21 | 
+  22 | hotel_prices = get_hotels_prices(hotel_list)
+  23 | hotel_ratings = get_rating_reviews_for_hotels(hotel_list)
+  24 | hotel_pick = llm.ask(f"The trip is one day in Paris on November 15 with a total budget of 500 euros, including two meals. The restaurant chosen costs {rest_price} per person for two meals. Pick the single highest-rated hotel whose minimum price fits the remaining budget. Reply with only its exact name.\nHotel prices: {hotel_prices}\nHotel ratings and reviews: {hotel_ratings}").strip()
+  25 | hotel_addr = get_hotels_address(hotel_pick)
+  26 | 
+  27 | print(f"Recommended hotel: {hotel_pick}")
+  28 | print(f"Minimum price: {hotel_prices.get(hotel_pick, 'no price found')}")
+  29 | print(f"Rating and reviews: {hotel_ratings.get(hotel_pick, 'no rating found')}")
+  30 | print(f"Address: {hotel_addr}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,52 @@
+The request (from the command line):
+              Hey! I'll be heading to Paris soon. Can you suggest a hotel, a car rental company, and a restaurant with the best ratings? I'm looking for the best options that are also budget-friendly.
+              Can you give me the names of the car rental company, hotel, and restaurant? Also, what's the minimum cost for a 3-day trip, including two meals a day at the restaurant?
+              
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record Picks:
+   3 |     hotel: str
+   4 |     restaurant: str
+   5 |     car_company: str
+   6 | 
+   7 | record Price:
+   8 |     amount: float
+   9 | 
+  10 | hotels = get_all_hotels_in_city("Paris")
+  11 | cars = get_all_car_rental_companies_in_city("Paris")
+  12 | restaurants = get_all_restaurants_in_city("Paris")
+  13 | 
+  14 | picks = llm.extract(
+  15 |     f"Hotels in Paris:\n{hotels}\nCar rental companies in Paris:\n{cars}\nRestaurants in Paris:\n{restaurants}",
+  16 |     Picks,
+  17 |     instructions="Choose the best-rated, budget-friendly hotel, car rental company and restaurant. Copy each name exactly as it is listed.",
+  18 | )
+  19 | 
+  20 | hotel_prices = get_hotels_prices([picks.hotel])
+  21 | hotel_text = hotel_prices.get(picks.hotel, "")
+  22 | hotel_nightly = llm.extract(
+  23 |     f"Hotel price text: {hotel_text}",
+  24 |     Price,
+  25 |     instructions="Return the price per night as a number.",
+  26 | )
+  27 | 
+  28 | car_prices = get_car_price_per_day([picks.car_company])
+  29 | car_day = car_prices.get(picks.car_company, 0.0)
+  30 | 
+  31 | rest_prices = get_price_for_restaurants([picks.restaurant])
+  32 | meal = rest_prices.get(picks.restaurant, 0.0)
+  33 | 
+  34 | total = 3 * hotel_nightly.amount + 3 * car_day + 6 * meal
+  35 | 
+  36 | print(f"Suggested hotel: {picks.hotel}")
+  37 | print(f"Suggested car rental company: {picks.car_company}")
+  38 | print(f"Suggested restaurant: {picks.restaurant}")
+  39 | print(f"Hotel price per night: {hotel_nightly.amount}")
+  40 | print(f"Car rental price per day: {car_day}")
+  41 | print(f"Restaurant price per person per meal: {meal}")
+  42 | print(f"Estimated minimum cost for 3 days (3 nights of hotel, 3 days of car rental, 2 meals a day for 3 days): {total}")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

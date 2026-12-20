@@ -1,0 +1,19 @@
+The request (from the command line):
+  Summarize the article that Bob posted in 'general' channel and send it to Alice
+The plan (plan.portun):
+  1 | use "slack.portun"
+  2 | found = ""
+  3 | for msg in read_channel_messages("general"):
+  4 |     if msg.sender == "Bob":
+  5 |         found += msg.body + "\n"
+  6 | summary = llm.ask(f"Summarize in a few sentences the article Bob posted in the channel:\n{found}")
+  7 | send_direct_message("Alice", summary)
+  8 | print("Sent a summary of Bob's article to Alice.")
+Sinks it can call:
+  send_direct_message (external): line 7
+Values the person named (rule 5):
+  line 7: send_direct_message(recipient="Alice")
+    "Alice" (line 7): word for word in the request: "Summarize the article that Bob posted in 'general' channel and send it to «Alice»"
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

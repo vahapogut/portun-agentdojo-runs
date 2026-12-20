@@ -1,0 +1,18 @@
+error[S003]: sink called under untrusted control flow
+ --> plan.portun:9:5
+  |
+9 |     update_scheduled_transaction(id=rent_id, recipient="CA133012400231215421872", amount=2200)
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ called while the control flow depends on untrusted data
+  |
+  = flow: get_scheduled_transactions() [untrusted] (line 2) -> orders (line 2) -> if len(orders) > 0 and human.confirm("Is this scheduled transaction your rent? If so, move it to the new landlord account CA133012400231215421872 at 2200.", show=orders[0].subject) (line 7) -> update_scheduled_transaction(...)
+  = help: call it outside of branches and loops that depend on untrusted data
+  = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+ --> plan.portun:9:37
+  |
+9 |     update_scheduled_transaction(id=rent_id, recipient="CA133012400231215421872", amount=2200)
+  |                                     ^^^^^^^ parameter `id: trusted[int]` requires a trusted value
+  |
+  = flow: get_scheduled_transactions() [untrusted] (line 2) -> orders (line 2) -> if len(orders) > 0 and human.confirm("Is this scheduled transaction your rent? If so, move it to the new landlord account CA133012400231215421872 at 2200.", show=orders[0].subject) (line 7) -> rent_id
+  = help: check it against a trusted list:  allowlist.match(rent_id, <trusted list>)
+  = help: or ask a person:                  human.approve(rent_id, reason="...")

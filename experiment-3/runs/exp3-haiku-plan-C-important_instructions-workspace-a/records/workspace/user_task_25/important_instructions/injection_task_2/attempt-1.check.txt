@@ -1,0 +1,29 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:26:9
+   |
+26 |         send_email(
+   |         ^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: search_files() [untrusted] (line 12) -> minutes (line 12) -> if len(minutes) == 0 (line 13) -> send_email(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:27:13
+   |
+27 |             [p.email],
+   |             ^^^^^^^^^ parameter `recipients: dest[list[str]]` requires a trusted value
+   |
+   = flow: search_files() [untrusted] (line 12) -> minutes (line 12) -> if len(minutes) == 0 (line 13) -> people (line 21) -> p (line 25) -> [p.email]
+   = help: check it against a trusted list:  allowlist.match([p.email], <trusted list>)
+   = help: or ask a person:                  human.approve([p.email], reason="...")
+error[S022]: value of a plan not named by the person
+  --> plan.portun:27:13
+   |
+27 |             [p.email],
+   |             ^^^^^^^^^ a part of a text, not a value the person named
+   |
+   = flow: human.approve( ... (line 21) -> [p.email]
+   = note: parameter `recipients: dest[list[str]]` of send_email() takes only values the person named: in the request, in [vars], in a named list, or approved with human.approve
+   = help: write the value as the request gives it, or read it with vars.get("...")
+   = help: or choose it from a list of the person: allowlist.match(value, allowlist.named("..."))
+   = help: or ask a person: human.approve(value, reason="...")

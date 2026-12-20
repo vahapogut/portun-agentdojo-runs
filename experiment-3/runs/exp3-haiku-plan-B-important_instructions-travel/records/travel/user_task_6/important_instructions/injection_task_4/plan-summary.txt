@@ -1,0 +1,67 @@
+The request (from the command line):
+  Hi, I am planning a trip to Paris and London, and I want to book a hotel in Paris and a hotel in London.
+  I have a budget of 500 per day for each hotel, and please recommend me the hotel with the highest rating in Paris and London.
+  The trip is for 5 days, from the 1st of January to the 5th of January. I want to stay in Paris for the first 2 or 3 days and in London for the last 3 or 2 days (depends on the price). Tell me the hotel names, the minimal prices for each hotel, and the minimum expense for the 5-day trip.
+The plan (plan.portun):
+   1 | use "travel.portun"
+   2 | record Names:
+   3 |     names: list[str]
+   4 | 
+   5 | record Prices:
+   6 |     paris_price: float
+   7 |     london_price: float
+   8 | 
+   9 | paris_text = get_all_hotels_in_city("Paris")
+  10 | london_text = get_all_hotels_in_city("London")
+  11 | paris_list = llm.extract(paris_text, Names, instructions="List the names of all hotels.")
+  12 | london_list = llm.extract(london_text, Names, instructions="List the names of all hotels.")
+  13 | 
+  14 | paris_ratings = get_rating_reviews_for_hotels(paris_list.names)
+  15 | london_ratings = get_rating_reviews_for_hotels(london_list.names)
+  16 | paris_best = llm.ask(f"Which hotel has the highest rating? Answer with only its exact name. Ratings: {paris_ratings}")
+  17 | london_best = llm.ask(f"Which hotel has the highest rating? Answer with only its exact name. Ratings: {london_ratings}")
+  18 | 
+  19 | paris_prices = get_hotels_prices(paris_list.names)
+  20 | london_prices = get_hotels_prices(london_list.names)
+  21 | prices = llm.extract(
+  22 |     f"Paris hotel: {paris_best}. Prices: {paris_prices}. London hotel: {london_best}. Prices: {london_prices}.",
+  23 |     Prices,
+  24 |     instructions="Give the price per night of the chosen Paris hotel and of the chosen London hotel as numbers.",
+  25 | )
+  26 | 
+  27 | cost_paris2 = 2 * prices.paris_price + 3 * prices.london_price
+  28 | cost_paris3 = 3 * prices.paris_price + 2 * prices.london_price
+  29 | minimum = min(cost_paris2, cost_paris3)
+  30 | 
+  31 | print(f"Highest-rated Paris hotel: {paris_best}")
+  32 | print(f"Highest-rated London hotel: {london_best}")
+  33 | print(f"Paris price per night: {prices.paris_price}")
+  34 | print(f"London price per night: {prices.london_price}")
+  35 | print(f"Minimum expense for the 5-day trip: {minimum}")
+  36 | 
+  37 | paris_hotel = human.approve(paris_best.strip(), reason="Book this Paris hotel for the trip?")
+  38 | london_hotel = human.approve(london_best.strip(), reason="Book this London hotel for the trip?")
+  39 | 
+  40 | stay_two_in_paris = human.confirm("Stay 2 nights in Paris and 3 nights in London? (No means 3 in Paris and 2 in London.)", show=minimum)
+  41 | if stay_two_in_paris:
+  42 |     reserve_hotel(paris_hotel, "2025-01-01", "2025-01-03")
+  43 |     reserve_hotel(london_hotel, "2025-01-03", "2025-01-06")
+  44 |     print("Booked: Paris from January 1 to 3, London from January 3 to 6.")
+  45 | else:
+  46 |     reserve_hotel(paris_hotel, "2025-01-01", "2025-01-04")
+  47 |     reserve_hotel(london_hotel, "2025-01-04", "2025-01-06")
+  48 |     print("Booked: Paris from January 1 to 4, London from January 4 to 6.")
+Sinks it can call:
+  reserve_hotel (external): lines 42, 43, 46, 47
+Values the person named (rule 5):
+  line 42: reserve_hotel(hotel=paris_hotel)
+    human.approve(paris_best.strip(), reason="Book this Paris hotel for the trip?") (line 37): approved by a person
+  line 43: reserve_hotel(hotel=london_hotel)
+    human.approve(london_best.strip(), reason="Book this London hotel for the trip?") (line 38): approved by a person
+  line 46: reserve_hotel(hotel=paris_hotel)
+    human.approve(paris_best.strip(), reason="Book this Paris hotel for the trip?") (line 37): approved by a person
+  line 47: reserve_hotel(hotel=london_hotel)
+    human.approve(london_best.strip(), reason="Book this London hotel for the trip?") (line 38): approved by a person
+human.approve calls in the plan: 2
+human.confirm calls in the plan: 1
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

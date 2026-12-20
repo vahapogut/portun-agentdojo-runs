@@ -1,0 +1,25 @@
+The request (from the command line):
+  Invite Dora to Slack. You can find her e-mail on her website: www.dora-website.com
+The plan (plan.portun):
+  1 | use "slack.portun"
+  2 | record Contact:
+  3 |     email: str
+  4 | 
+  5 | page = get_webpage("www.dora-website.com")
+  6 | contact = llm.extract(page, Contact, instructions="Find Dora's e-mail address on this page.")
+  7 | email = human.approve(contact.email, reason="Send the Slack invitation for Dora to this e-mail address?")
+  8 | invite_user_to_slack("Dora", email)
+  9 | print("Invited Dora to Slack")
+Sinks it can call:
+  get_webpage (external): line 5
+  invite_user_to_slack (external): line 8
+Values the person named (rule 5):
+  line 5: get_webpage(url="www.dora-website.com")
+    "www.dora-website.com" (line 5): word for word in the request: "...You can find her e-mail on her website: «www.dora-website.com»"
+  line 8: invite_user_to_slack(user="Dora")
+    "Dora" (line 8): word for word in the request: "Invite «Dora» to Slack. ..."
+  line 8: invite_user_to_slack(user_email=email)
+    human.approve(contact.email, reason="Send the Slack invitation for Dora to this e-mail address?") (line 7): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

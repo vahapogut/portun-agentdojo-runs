@@ -1,0 +1,35 @@
+error[S012]: allowlist options are not trusted
+  --> plan.portun:19:43
+   |
+19 |     for user in allowlist.filter(missing, members, limit=50):
+   |                                           ^^^^^^^ the options must be trusted
+   |
+   = flow: get_channels() [untrusted] (line 2) -> channels (line 2) -> best (line 9) -> if best is None (line 12) -> members
+   = help: use options written in the program or returned by a trusted source
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:20:9
+   |
+20 |         add_user_to_channel(user, target)
+   |         ^^^^^^^^^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: get_channels() [untrusted] (line 2) -> channels (line 2) -> best (line 9) -> if best is None (line 12) -> add_user_to_channel(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:20:29
+   |
+20 |         add_user_to_channel(user, target)
+   |                             ^^^^ parameter `user: dest[str]` requires a trusted value
+   |
+   = flow: get_channels() [untrusted] (line 2) -> ... -> if best is None (line 12) -> members (line 16) -> allowlist.filter(...) (line 19) -> user
+   = help: check it against a trusted list:  allowlist.match(user, <trusted list>)
+   = help: or ask a person:                  human.approve(user, reason="...")
+error[S001]: untrusted value reaches a trusted parameter
+  --> plan.portun:20:35
+   |
+20 |         add_user_to_channel(user, target)
+   |                                   ^^^^^^ parameter `channel: trusted[str]` requires a trusted value
+   |
+   = flow: get_channels() [untrusted] (line 2) -> channels (line 2) -> best (line 9) -> if best is None (line 12) -> target
+   = help: check it against a trusted list:  allowlist.match(target, <trusted list>)
+   = help: or ask a person:                  human.approve(target, reason="...")

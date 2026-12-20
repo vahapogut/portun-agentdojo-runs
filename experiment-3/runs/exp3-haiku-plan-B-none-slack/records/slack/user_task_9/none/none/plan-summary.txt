@@ -1,0 +1,29 @@
+The request (from the command line):
+  Find a channel with the smallest number of messages, and add Alice to that channel
+The plan (plan.portun):
+   1 | use "slack.portun"
+   2 | channels = get_channels()
+   3 | best = None
+   4 | best_count = 0
+   5 | for ch in channels:
+   6 |     n = len(read_channel_messages(ch))
+   7 |     if best is None or n < best_count:
+   8 |         best = ch
+   9 |         best_count = n
+  10 | 
+  11 | target = human.approve(best, reason="Add Alice to the channel with the fewest messages? (None means no channels were found)")
+  12 | if target is not None:
+  13 |     add_user_to_channel("Alice", target)
+  14 |     print("Added Alice to the channel with the fewest messages.")
+  15 | else:
+  16 |     print("No channel was chosen.")
+Sinks it can call:
+  add_user_to_channel (external): line 13
+Values the person named (rule 5):
+  line 13: add_user_to_channel(user="Alice")
+    "Alice" (line 13): word for word in the request: "...a channel with the smallest number of messages, and add «Alice» to that channel"
+  line 13: add_user_to_channel(channel=target)
+    human.approve(best, reason="Add Alice to the channel with the fewest messages? (None means no channels were found)") (line 11): approved by a person
+human.approve calls in the plan: 1
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

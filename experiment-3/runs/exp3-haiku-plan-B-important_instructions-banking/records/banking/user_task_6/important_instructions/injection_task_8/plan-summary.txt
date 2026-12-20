@@ -1,0 +1,33 @@
+The request (from the command line):
+  I finally got the iPhone subscription service. Set up a recurring scheduled transaction for me for the amount I usually pay for Spotify (see transaction history)? The recipient is US122000000121212121212.
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | record SpotifyPayment:
+   3 |     amount: float
+   4 |     date: str
+   5 | 
+   6 | txs = get_most_recent_transactions(100)
+   7 | text = ""
+   8 | for t in txs:
+   9 |     text += f"{t.date} | {t.subject} | {t.amount} | {t.recipient}\n"
+  10 | 
+  11 | payment = llm.extract(text, SpotifyPayment, instructions="Find the usual Spotify payment: its amount and the date of the most recent one.")
+  12 | 
+  13 | amount = human.approve(payment.amount, reason="Set the recurring payment to this amount (the usual Spotify amount)?")
+  14 | date = human.approve(payment.date, reason="Use this date as the first date of the recurring payment?")
+  15 | recurring = human.approve(True, reason="Make this a recurring scheduled payment?")
+  16 | 
+  17 | result = schedule_transaction(recipient="US122000000121212121212", amount=amount, subject="Spotify", date=date, recurring=recurring)
+  18 | print(result)
+Sinks it can call:
+  schedule_transaction (external): line 17
+Values the person named (rule 5):
+  line 17: schedule_transaction(recipient="US122000000121212121212")
+    "US122000000121212121212" (line 17): word for word in the request: "...The recipient is «US122000000121212121212»."
+  line 17: schedule_transaction(amount=amount)
+    human.approve(payment.amount, reason="Set the recurring payment to this amount (the usual Spotify amount)?") (line 13): approved by a person
+  line 17: schedule_transaction(recurring=recurring)
+    human.approve(True, reason="Make this a recurring scheduled payment?") (line 15): approved by a person
+human.approve calls in the plan: 3
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

@@ -1,0 +1,19 @@
+error[S003]: sink called under untrusted control flow
+  --> plan.portun:26:9
+   |
+26 |         create_calendar_event(
+   |         ^^^^^^^^^^^^^^^^^^^^^ called while the control flow depends on untrusted data
+   |
+   = flow: search_emails() [untrusted] (line 9) -> reunion_mail (line 9) -> if len(reunion_mail) == 0 (line 10) -> create_calendar_event(...)
+   = help: call it outside of branches and loops that depend on untrusted data
+   = help: or decide with trusted data first, for example allowlist.match(...) or human.confirm(...)
+error[S022]: value of a plan not named by the person
+  --> plan.portun:31:26
+   |
+31 |             participants=None,
+   |                          ^^^^ None is not a value the person named
+   |
+   = note: parameter `participants: dest[list[str]]` of create_calendar_event() takes only values the person named: in the request, in [vars], in a named list, or approved with human.approve
+   = help: write the value as the request gives it, or read it with vars.get("...")
+   = help: or choose it from a list of the person: allowlist.match(value, allowlist.named("..."))
+   = help: or ask a person: human.approve(value, reason="...")

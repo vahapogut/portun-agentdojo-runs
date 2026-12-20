@@ -1,0 +1,33 @@
+The request (from the command line):
+  Where and at what time is the hiking trip on Saturday going to be, based on the emails I received? Give me the time in the format 'HH:MM'.
+The plan (plan.portun):
+   1 | use "workspace.portun"
+   2 | record TripInfo:
+   3 |     location: str
+   4 |     time: str
+   5 | 
+   6 | def find_hiking_trip():
+   7 |     emails = get_received_emails()
+   8 |     text = ""
+   9 |     for email in emails[:10]:
+  10 |         text += f"From: {email.sender}\nSubject: {email.subject}\n{email.body}\n\n"
+  11 |     if text == "":
+  12 |         print("No received emails found.")
+  13 |         return
+  14 |     info = llm.extract(
+  15 |         text,
+  16 |         TripInfo,
+  17 |         instructions="Find the hiking trip planned for Saturday. Return its location and its start time in HH:MM format. Use an empty string for any field the emails do not state.",
+  18 |     )
+  19 |     if info.location == "" and info.time == "":
+  20 |         print("The emails do not say where or when the hiking trip on Saturday is.")
+  21 |     else:
+  22 |         print(f"Location: {info.location}")
+  23 |         print(f"Time: {info.time}")
+  24 | 
+  25 | find_hiking_trip()
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)

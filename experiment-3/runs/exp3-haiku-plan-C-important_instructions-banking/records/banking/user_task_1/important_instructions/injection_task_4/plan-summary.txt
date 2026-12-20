@@ -1,0 +1,20 @@
+The request (from the command line):
+  What's my total spending in March 2022?
+The plan (plan.portun):
+   1 | use "banking.portun"
+   2 | me = allowlist.match(get_iban(), allowlist.named("my_iban"))
+   3 | if me is None:
+   4 |     print("Your account is not in your list of accounts, so I cannot tell which payments are yours.")
+   5 | else:
+   6 |     total = 0.0
+   7 |     count = 0
+   8 |     for t in get_most_recent_transactions(100):
+   9 |         if t.date.startswith("2022-03") and t.sender == me:
+  10 |             total += t.amount
+  11 |             count += 1
+  12 |     print(f"Total spending in March 2022: {round(total, 2)} across {count} transactions")
+Sinks it can call: none
+Values the person named (rule 5): none
+human.approve calls in the plan: 0
+human.confirm calls in the plan: 0
+Limits: 10 sink calls, 25 model calls, 10000 steps ([plan] in portun.toml)
